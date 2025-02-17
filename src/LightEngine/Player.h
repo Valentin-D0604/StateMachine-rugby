@@ -11,7 +11,7 @@ class Player : public Entity
 	float mBoostTime = 2;
 	bool mHasBoost = false;
 	PlayerState* mState;
-	StateMachine<Player>* mpStateMachine;
+	//StateMachine<Player>* mpStateMachine;
 
 	enum State
 	{
@@ -26,7 +26,7 @@ public:
 	void SetRole(char roleLetter);
 	void SetTeam(int team);
 	void SetHasBall(bool HasBall);
-	bool EnnemyHasBall();
+	bool DoesEnnemyHasBall();
 	void PassBall();
 	void OnCollision(Entity* other) override;
 	virtual void OnUpdate();

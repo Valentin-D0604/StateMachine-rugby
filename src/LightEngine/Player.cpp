@@ -12,11 +12,11 @@
 #include "PlayerCondition.h"
 
 void Player::OnInitialize() {
-	mpStateMachine = new StateMachine<Player>(this, State::Count);
+	//mpStateMachine = new StateMachine<Player>(this, State::Count);
 	SetRigidBody(true);
 
 	//PlayerHasBall
-	{
+	/* {
 		Action<Player>* pIdle = mpStateMachine->CreateAction<PlayerAction_HasBall>(State::HasBall);
 	}
 	//EnnemyHasBall
@@ -26,7 +26,7 @@ void Player::OnInitialize() {
 	//AllyHasBall
 	{
 		Action<Player>* pIdle = mpStateMachine->CreateAction<PlayerAction_AllyHasBall>(State::AllyHasBall);
-	}
+	}*/
 }
 void Player::OnCollision(Entity* other)
 {
@@ -138,6 +138,6 @@ void Player::OnCollision(Entity* other)
 	 }
  }
 
- bool Player::EnnemyHasBall() {
+ bool Player::DoesEnnemyHasBall() {
 	 return mHasBall;
  }
