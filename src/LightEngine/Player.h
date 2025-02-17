@@ -10,6 +10,13 @@ class Player : public Entity
 	float mBoostTime = 2;
 	bool mHasBoost = false;
 	PlayerState* mState;
+
+	enum State
+	{
+		HasBall,
+		EnnemyHasBall,
+		AllyHasBall
+	};
 public:
 	void SetTeam(int team);
 	void SetHasBall(bool HasBall);
