@@ -7,13 +7,6 @@ class RugbyScene : public Scene
 	int scoreTeam1;
 	int scoreTeam2;
 
-	Player* pEntity1;
-	Player* pEntity2;
-	Player* rugbymen;
-	Player* rugbymen1;
-	Player* rugbymen2;
-	Player* rugbymen3;
-	Player* rugbymen4;
 	Player* pEntitySelected;
 
 	std::vector<Player*> mRugby;

@@ -6,36 +6,40 @@
 void RugbyScene::OnInitialize()
 {
 
-	rugbymen = CreateEntity<Player>(35, sf::Color::Cyan);
+	Player* rugbymen = CreateEntity<Player>(35, sf::Color::Cyan);
 	rugbymen->SetPosition(50, 50);
-	rugbymen->SetRole('b');
+	rugbymen->SetRole('t');
 	mRugby.push_back(rugbymen);
 	rugbymen->SetTeam(1);
 
-	rugbymen1 = CreateEntity<Player>(35, sf::Color::Cyan);
+	Player* rugbymen1 = CreateEntity<Player>(35, sf::Color::Cyan);
 	rugbymen1->SetPosition(175,125);
+	rugbymen->SetRole('t');
 	mRugby.push_back(rugbymen1);
 	rugbymen1->SetTeam(1);
 
-	rugbymen2 = CreateEntity<Player>(35, sf::Color::Cyan);
+	Player* rugbymen2 = CreateEntity<Player>(35, sf::Color::Cyan);
 	rugbymen2->SetPosition(300, 325);
 	rugbymen2->SetHasBall(true);
+	rugbymen->SetRole('m');
 	mRugby.push_back(rugbymen2);
 	rugbymen2->SetTeam(1);
 
-	rugbymen3  = CreateEntity<Player>(35, sf::Color::Cyan);
+	Player* rugbymen3  = CreateEntity<Player>(35, sf::Color::Cyan);
 	rugbymen3->SetPosition(175, 595);
 	mRugby.push_back(rugbymen3);
+	rugbymen->SetRole('b');
 	rugbymen3->SetTeam(1);
 
-	rugbymen4 = CreateEntity<Player>(35, sf::Color::Cyan);
+	Player* rugbymen4 = CreateEntity<Player>(35, sf::Color::Cyan);
 	rugbymen4->SetPosition(50, 670);
 	mRugby.push_back(rugbymen4);
+	rugbymen->SetRole('b');
 	rugbymen4->SetTeam(1);
 
 	Player* pEntity1 = CreateEntity<Player>(35, sf::Color::Magenta);
 	pEntity1->SetPosition(800, 800);
-	pEntity1->SetRole('T');
+	pEntity1->SetRole('m');
 	mRugby.push_back(pEntity1);
 	pEntity1->SetTeam(2);
 
@@ -55,12 +59,7 @@ void RugbyScene::OnEvent(const sf::Event& event)
 
 	if (event.mouseButton.button == sf::Mouse::Button::Right)
 	{
-
-		TrySetSelectedEntity(rugbymen, event.mouseButton.x, event.mouseButton.y);
-		TrySetSelectedEntity(rugbymen1, event.mouseButton.x, event.mouseButton.y);
-		TrySetSelectedEntity(rugbymen2, event.mouseButton.x, event.mouseButton.y);
-		TrySetSelectedEntity(rugbymen3, event.mouseButton.x, event.mouseButton.y);
-		TrySetSelectedEntity(rugbymen4, event.mouseButton.x, event.mouseButton.y);
+		for (Player* player : mRugby) TrySetSelectedEntity(player, event.mouseButton.x, event.mouseButton.y);
 	}
 
 	if (event.mouseButton.button == sf::Mouse::Button::Left)
