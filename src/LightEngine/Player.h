@@ -5,8 +5,11 @@ class Player : public Entity
 {
 	bool mHasBall = false;
 	int mTeam;
+	char playerRole;
 	float mTimeBeforeInvic = 0;
 public:
+	char GetRole();
+	void SetRole(char roleLetter);
 	void SetTeam(int team);
 	void SetHasBall(bool HasBall);
 	bool EnnemyHasBall();

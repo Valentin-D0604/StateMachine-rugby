@@ -11,11 +11,10 @@ class RugbyScene : public Scene
 	Player* pEntity2;
 	Player* rugbymen;
 	Player* rugbymen1;
-
-	Entity* pEntitySelected;
+	Player* pEntitySelected;
 
 private:
-	void TrySetSelectedEntity(Entity* pEntity, int x, int y);
+	void TrySetSelectedEntity(Player* pEntity, int x, int y);
 
 public:
 	enum Tag

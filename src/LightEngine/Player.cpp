@@ -43,6 +43,29 @@ void Player::OnCollision(Entity* other)
 
 	 }
  }
+ 
+ char Player::GetRole() {
+	 return playerRole;
+ }
+
+ void Player::SetRole(char roleLetter) {
+	 switch (roleLetter) {
+	 case 'm':
+	 case 'M':
+		 playerRole = 'm';
+		 break;
+	 case 't':
+	 case 'T':
+		 playerRole = 't';
+		 break;
+	 case 'b':
+	 case 'B':
+		 playerRole = 'b';
+		 break;
+	 default:
+		 return;
+	 }
+ }
 
  void Player::SetTeam(int team) {
 	 mTeam = team;

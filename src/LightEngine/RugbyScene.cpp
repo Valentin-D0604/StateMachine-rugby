@@ -6,19 +6,22 @@
 void RugbyScene::OnInitialize()
 {
 
-	pEntity1 = CreateEntity<Player>(50, sf::Color::Green);
+	pEntity1 = CreateEntity<Player>(50, sf::Color::Cyan);
+	pEntity1->SetRole('T');
 	pEntity1->SetPosition(100, 100);
 	pEntity1->SetRigidBody(true);
 	pEntity1->SetHasBall(false);
 	pEntity1->SetTeam(1);
 
     rugbymen = CreateEntity<Player>(50, sf::Color::Green);
+	rugbymen->SetRole('b');
 	rugbymen->SetPosition(300,100);
 	rugbymen->SetRigidBody(true);
 	rugbymen->SetHasBall(false);
 	rugbymen->SetTeam(1);
 
-	pEntity2 = CreateEntity<Player>(50, sf::Color::Blue);
+	pEntity2 = CreateEntity<Player>(50, sf::Color::Magenta);
+	pEntity2->SetRole('m');
 	pEntity2->SetPosition(100, 300);
 	pEntity2->SetRigidBody(true);
 	pEntity2->SetHasBall(true);
@@ -55,7 +58,7 @@ void RugbyScene::OnEvent(const sf::Event& event)
 	}
 }
 
-void RugbyScene::TrySetSelectedEntity(Entity* pEntity, int x, int y)
+void RugbyScene::TrySetSelectedEntity(Player* pEntity, int x, int y)
 {
 	if (pEntity->IsInside(x, y) == false)
 		return;
@@ -67,6 +70,9 @@ void RugbyScene::OnUpdate()
 {	
 	//Touchdown lines
 	for (int i = 0; i < 5; i++) {
+		Debug::DrawRectangle(0+i, 0+i, 1280-2*i, 360-2*i, sf::Color::Red);
+		Debug::DrawRectangle(0 + i, 360 + i, 1280 - 2 * i, 360 - 2 * i, sf::Color::Red);
+		Debug::DrawRectangle(0 + i, 360 / 3 + i, 1280 - 2 * i, 360 + 360/3 - 2 * i, sf::Color::Yellow);
 
 		Debug::DrawLine(126+i, 0, 126+i, 720, sf::Color::White);
 
@@ -75,18 +81,50 @@ void RugbyScene::OnUpdate()
 
 	if (pEntitySelected != nullptr)
 	{
-		//VVV faire ça avec la balle plutôt que toutes les entity 
 		sf::Vector2f position = pEntitySelected->GetPosition();
-		if (position.x <= 128+35+17.5) {
-			pEntitySelected->SetPosition(1280 / 2 - 17.5, 720 / 2 - 17.5);
-			position = pEntitySelected->GetPosition();
-			scoreTeam2 += 1;
+		if (position.y > 720 - 35 - 17.5) {
+			pEntitySelected->SetPosition(position.x, 720 - 35 - 17.5);
 		}
-		else if (position.x >= 1280 - 128 - 35-17.5) {
-			pEntitySelected->SetPosition(1280 / 2 - 17.5, 720 / 2 - 17.5);
-			position = pEntitySelected->GetPosition();
-			scoreTeam1 += 1;
+		else if (position.y < 0 + 35 + 17.5) {
+			pEntitySelected->SetPosition(position.x, 35 + 17.5);
 		}
+		//TOUCHDOWNS
+		{
+			//VVV faire ça avec la balle plutôt que toutes les entity 
+			if (position.x <= 128 + 35 + 17.5) {
+				pEntitySelected->SetPosition(1280 / 2 - 17.5, 720 / 2 - 17.5);
+				scoreTeam2 += 1;
+			}
+			else if (position.x >= 1280 - 128 - 35 - 17.5) {
+				pEntitySelected->SetPosition(1280 / 2 - 17.5, 720 / 2 - 17.5);
+				scoreTeam1 += 1;
+			}
+		}
+
+		position = pEntitySelected->GetPosition();
+
+		switch (pEntitySelected->GetRole()) {
+		case 't':
+			if (position.y >= 360.f-35.f-17.5) {
+				pEntitySelected->SetPosition(position.x, 359-35-17.5);
+			}
+			break;
+		case 'b':
+			if (position.y <= 360.f + 35.f + 17.5) {
+				pEntitySelected->SetPosition(position.x, 361 + 35 + 17.5);
+			}
+			break;
+		case 'm':
+			if (position.y <= 360 / 3 + 35 + 17.5) {
+				pEntitySelected->SetPosition(position.x, 360 / 3 + 1 + 35 + 17.5);
+			}
+			else if (position.y >= 360 + 2 * (360 / 3) - 35 - 17.5) {
+				pEntitySelected->SetPosition(position.x,359 + 2*(360 / 3) - 35 - 17.5);
+			}
+		}
+
 		//Debug::DrawCircle(position.x, position.y, 10, sf::Color::Blue);
 	}
+
+
 }
