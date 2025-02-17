@@ -3,6 +3,7 @@
 #include "RugbyScene.h"
 #include "Ball.h"
 #include "Debug.h"
+#include "PlayerState.h"
 
 void Player::OnInitialize() {
 	SetRigidBody(true);
@@ -14,20 +15,21 @@ void Player::OnCollision(Entity* other)
 			mTimeBeforeInvic -= GetDeltaTime();
 			return;
 		}
-	
-		if (!other->IsTag(mTag)) {
-			std::cout << "Collision detected" << std::endl;
-			Player* otherPlayer = dynamic_cast<Player*>(other);
-			if (otherPlayer) {
-				if (!mHasBall && otherPlayer->mHasBall) {
-					SetHasBall(true);
-					otherPlayer->SetHasBall(false); // Assurer le transfert de la balle
-					std::cout << "GetBall" << std::endl;
-				}
-				 else if (mHasBall) {
-					SetHasBall(false);
-					otherPlayer->SetHasBall(true);
-					std::cout << "LostBall" << std::endl;
+		if (!mHasBoost) {
+			if (!other->IsTag(mTag)) {
+				std::cout << "Collision detected" << std::endl;
+				Player* otherPlayer = dynamic_cast<Player*>(other);
+				if (otherPlayer) {
+					if (!mHasBall && otherPlayer->mHasBall) {
+						SetHasBall(true);
+						otherPlayer->SetHasBall(false); // Assurer le transfert de la balle
+						std::cout << "GetBall" << std::endl;
+					}
+					else if (mHasBall) {
+						SetHasBall(false);
+						otherPlayer->SetHasBall(true);
+						std::cout << "LostBall" << std::endl;
+					}
 				}
 			}
 		}
@@ -40,6 +42,15 @@ void Player::OnCollision(Entity* other)
 	 if (mHasBall) {
 		 Debug::DrawCircle(GetPosition().x, GetPosition().y, 10, sf::Color::Yellow);
 	 }
+	 if (mHasBoost) {
+		 if (mBoostTime >= 0) {
+			 mBoostTime -= GetDeltaTime();
+			 SetSpeed(400);
+		 }
+		 else if (mBoostTime < 0) {
+			 mHasBoost = false;
+		 }
+	 }
 
  }
 
@@ -49,6 +60,7 @@ void Player::OnCollision(Entity* other)
 	 std::vector<Player*> Teamate = scene->GetRugbyMen();
 	 for (int i = 0; i < scene->GetRugbyMen().size();i++) {
 		 if (!mHasBall) return;
+		 if (mHasBoost) return;
 		 if (!Teamate[i]->IsTag(mTag)) continue;
 		 if (Teamate[i]->GetPosition().x >= GetPosition().x ) continue;
 		 if (selectedTeamate == nullptr) {
@@ -66,6 +78,12 @@ void Player::OnCollision(Entity* other)
 	 }
  }
 
+ void Player::SetState(PlayerState* newState) {
+	 delete mState;
+	 mState = newState;
+	 mState->Start(this);
+ }
+
  void Player::SetTeam(int team) {
 	 mTeam = team;
 	 if (mTeam == 1) SetTag(RugbyScene::Tag::Team1);
@@ -78,6 +96,9 @@ void Player::OnCollision(Entity* other)
 
  void Player::SetHasBall(bool ball) {
 	 mHasBall = ball;
+	if (mHasBall) {
+		mHasBoost = true;
+	 }
  }
 
  bool Player::EnnemyHasBall() {
