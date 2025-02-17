@@ -4,6 +4,8 @@
 class Player;
 class RugbyScene : public Scene
 {
+	int scoreTeam1;
+	int scoreTeam2;
 
 	Player* pEntity1;
 	Player* pEntity2;

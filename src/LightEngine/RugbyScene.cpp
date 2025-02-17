@@ -5,6 +5,7 @@
 
 void RugbyScene::OnInitialize()
 {
+
 	pEntity1 = CreateEntity<Player>(50, sf::Color::Green);
 	pEntity1->SetPosition(100, 100);
 	pEntity1->SetRigidBody(true);
@@ -63,10 +64,29 @@ void RugbyScene::TrySetSelectedEntity(Entity* pEntity, int x, int y)
 }
 
 void RugbyScene::OnUpdate()
-{
+{	
+	//Touchdown lines
+	for (int i = 0; i < 5; i++) {
+
+		Debug::DrawLine(126+i, 0, 126+i, 720, sf::Color::White);
+
+		Debug::DrawLine(1280-126-i, 0, 1280-126-i, 720, sf::Color::White);
+	}
+
 	if (pEntitySelected != nullptr)
 	{
+		//VVV faire ça avec la balle plutôt que toutes les entity 
 		sf::Vector2f position = pEntitySelected->GetPosition();
+		if (position.x <= 128+35+17.5) {
+			pEntitySelected->SetPosition(1280 / 2 - 17.5, 720 / 2 - 17.5);
+			position = pEntitySelected->GetPosition();
+			scoreTeam2 += 1;
+		}
+		else if (position.x >= 1280 - 128 - 35-17.5) {
+			pEntitySelected->SetPosition(1280 / 2 - 17.5, 720 / 2 - 17.5);
+			position = pEntitySelected->GetPosition();
+			scoreTeam1 += 1;
+		}
 		//Debug::DrawCircle(position.x, position.y, 10, sf::Color::Blue);
 	}
 }
