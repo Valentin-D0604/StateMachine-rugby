@@ -121,6 +121,10 @@ void Player::OnCollision(Entity* other)
 	 }
  }
 
+ int Player::GetTeam() {
+	 return mTeam;
+ }
+
  void Player::SetTeam(int team) {
 	 mTeam = team;
 	 if (mTeam == 1) SetTag(RugbyScene::Tag::Team1);

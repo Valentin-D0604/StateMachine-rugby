@@ -24,6 +24,7 @@ class Player : public Entity
 public:
 	char GetRole();
 	void SetRole(char roleLetter);
+	int GetTeam();
 	void SetTeam(int team);
 	void SetHasBall(bool HasBall);
 	bool DoesEnnemyHasBall();
