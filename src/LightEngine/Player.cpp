@@ -1,10 +1,32 @@
-#include "Player.h"
+
 #include <iostream>
+
+#include "Player.h"
 #include "RugbyScene.h"
+#include "Ball.h"
+
 #include "Debug.h"
+#include "StateMachine.h"
+
+#include "PlayerAction.h"
+#include "PlayerCondition.h"
 
 void Player::OnInitialize() {
+	mpStateMachine = new StateMachine<Player>(this, State::Count);
+	SetRigidBody(true);
 
+	//PlayerHasBall
+	{
+		Action<Player>* pIdle = mpStateMachine->CreateAction<PlayerAction_HasBall>(State::HasBall);
+	}
+	//EnnemyHasBall
+	{
+		Action<Player>* pIdle = mpStateMachine->CreateAction<PlayerAction_EnnemyHasBall>(State::EnnemyHasBall);
+	}
+	//AllyHasBall
+	{
+		Action<Player>* pIdle = mpStateMachine->CreateAction<PlayerAction_AllyHasBall>(State::AllyHasBall);
+	}
 }
 void Player::OnCollision(Entity* other)
 {
@@ -13,20 +35,21 @@ void Player::OnCollision(Entity* other)
 			mTimeBeforeInvic -= GetDeltaTime();
 			return;
 		}
-	
-		if (!other->IsTag(mTag)) {
-			std::cout << "Collision detected" << std::endl;
-			Player* otherPlayer = dynamic_cast<Player*>(other);
-			if (otherPlayer) {
-				if (!mHasBall && otherPlayer->mHasBall) {
-					SetHasBall(true);
-					otherPlayer->SetHasBall(false); // Assurer le transfert de la balle
-					std::cout << "GetBall" << std::endl;
-				}
-				 else if (mHasBall) {
-					SetHasBall(false);
-					otherPlayer->SetHasBall(true);
-					std::cout << "LostBall" << std::endl;
+		if (!mHasBoost) {
+			if (!other->IsTag(mTag)) {
+				std::cout << "Collision detected" << std::endl;
+				Player* otherPlayer = dynamic_cast<Player*>(other);
+				if (otherPlayer) {
+					if (!mHasBall && otherPlayer->mHasBall) {
+						SetHasBall(true);
+						otherPlayer->SetHasBall(false); // Assurer le transfert de la balle
+						std::cout << "GetBall" << std::endl;
+					}
+					else if (mHasBall) {
+						SetHasBall(false);
+						otherPlayer->SetHasBall(true);
+						std::cout << "LostBall" << std::endl;
+					}
 				}
 			}
 		}
@@ -39,8 +62,39 @@ void Player::OnCollision(Entity* other)
 	 if (mHasBall) {
 		 Debug::DrawCircle(GetPosition().x, GetPosition().y, 10, sf::Color::Yellow);
 	 }
-	 else if (!mHasBall){
+	 if (mHasBoost) {
+		 if (mBoostTime >= 0) {
+			 mBoostTime -= GetDeltaTime();
+			 SetSpeed(400);
+		 }
+		 else if (mBoostTime < 0) {
+			 mHasBoost = false;
+		 }
+	 }
 
+ }
+
+ void Player::PassBall() {
+	 Player* selectedTeamate = nullptr;
+	 RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
+	 std::vector<Player*> Teamate = scene->GetRugbyMen();
+	 for (int i = 0; i < scene->GetRugbyMen().size();i++) {
+		 if (!mHasBall) return;
+		 if (mHasBoost) return;
+		 if (!Teamate[i]->IsTag(mTag)) continue;
+		 if (Teamate[i]->GetPosition().x >= GetPosition().x ) continue;
+		 if (selectedTeamate == nullptr) {
+			 selectedTeamate = Teamate[i]; 
+		 }
+		 else if (selectedTeamate != nullptr && Teamate[i]->GetPosition().x < selectedTeamate->GetPosition().x) {
+			selectedTeamate = Teamate[i];
+			}
+	}
+	 if (selectedTeamate != nullptr) {
+		 SetHasBall(false);
+		 Ball* ball = CreateEntity<Ball>(10, sf::Color::Yellow);
+		 ball->SetPosition(GetPosition().x, GetPosition().y);
+		 ball->GoToPosition(selectedTeamate->GetPosition().x, selectedTeamate->GetPosition().y, 200);
 	 }
  }
  
@@ -79,7 +133,9 @@ void Player::OnCollision(Entity* other)
 
  void Player::SetHasBall(bool ball) {
 	 mHasBall = ball;
-	 std::cout << (ball ? "Now has the ball" : "Lost the ball") << std::endl;
+	if (mHasBall) {
+		mHasBoost = true;
+	 }
  }
 
  bool Player::EnnemyHasBall() {

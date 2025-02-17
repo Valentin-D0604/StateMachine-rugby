@@ -11,7 +11,12 @@ class RugbyScene : public Scene
 	Player* pEntity2;
 	Player* rugbymen;
 	Player* rugbymen1;
+	Player* rugbymen2;
+	Player* rugbymen3;
+	Player* rugbymen4;
 	Player* pEntitySelected;
+
+	std::vector<Player*> mRugby;
 
 private:
 	void TrySetSelectedEntity(Player* pEntity, int x, int y);
@@ -26,5 +31,6 @@ public:
 	void OnInitialize() override;
 	void OnEvent(const sf::Event& event) override;
 	void OnUpdate() override;
+	std::vector<Player*> GetRugbyMen();
 };
 
