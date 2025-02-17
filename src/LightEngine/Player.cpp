@@ -1,10 +1,11 @@
 #include "Player.h"
 #include <iostream>
 #include "RugbyScene.h"
+#include "Ball.h"
 #include "Debug.h"
 
 void Player::OnInitialize() {
-
+	SetRigidBody(true);
 }
 void Player::OnCollision(Entity* other)
 {
@@ -39,8 +40,29 @@ void Player::OnCollision(Entity* other)
 	 if (mHasBall) {
 		 Debug::DrawCircle(GetPosition().x, GetPosition().y, 10, sf::Color::Yellow);
 	 }
-	 else if (!mHasBall){
 
+ }
+
+ void Player::PassBall() {
+	 Player* selectedTeamate = nullptr;
+	 RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
+	 std::vector<Player*> Teamate = scene->GetRugbyMen();
+	 for (int i = 0; i < scene->GetRugbyMen().size();i++) {
+		 if (!mHasBall) return;
+		 if (!Teamate[i]->IsTag(mTag)) continue;
+		 if (Teamate[i]->GetPosition().x >= GetPosition().x ) continue;
+		 if (selectedTeamate == nullptr) {
+			 selectedTeamate = Teamate[i]; 
+		 }
+		 else if (selectedTeamate != nullptr && Teamate[i]->GetPosition().x < selectedTeamate->GetPosition().x) {
+			selectedTeamate = Teamate[i];
+			}
+	}
+	 if (selectedTeamate != nullptr) {
+		 SetHasBall(false);
+		 Ball* ball = CreateEntity<Ball>(10, sf::Color::Yellow);
+		 ball->SetPosition(GetPosition().x, GetPosition().y);
+		 ball->GoToPosition(selectedTeamate->GetPosition().x, selectedTeamate->GetPosition().y, 200);
 	 }
  }
 
@@ -56,7 +78,6 @@ void Player::OnCollision(Entity* other)
 
  void Player::SetHasBall(bool ball) {
 	 mHasBall = ball;
-	 std::cout << (ball ? "Now has the ball" : "Lost the ball") << std::endl;
  }
 
  bool Player::EnnemyHasBall() {

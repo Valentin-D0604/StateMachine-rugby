@@ -10,6 +10,7 @@ public:
 	void SetTeam(int team);
 	void SetHasBall(bool HasBall);
 	bool EnnemyHasBall();
+	void PassBall();
 	void OnCollision(Entity* other) override;
 	virtual void OnUpdate();
 	virtual void OnInitialize();

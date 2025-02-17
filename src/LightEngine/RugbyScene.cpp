@@ -5,29 +5,41 @@
 
 void RugbyScene::OnInitialize()
 {
-	pEntity1 = CreateEntity<Player>(50, sf::Color::Green);
-	pEntity1->SetPosition(100, 100);
-	pEntity1->SetRigidBody(true);
-	pEntity1->SetHasBall(false);
-	pEntity1->SetTeam(1);
-
-    rugbymen = CreateEntity<Player>(50, sf::Color::Green);
-	rugbymen->SetPosition(300,100);
-	rugbymen->SetRigidBody(true);
-	rugbymen->SetHasBall(false);
+	rugbymen = CreateEntity<Player>(35, sf::Color::Cyan);
+	rugbymen->SetPosition(50, 50);
+	mRugby.push_back(rugbymen);
 	rugbymen->SetTeam(1);
 
-	pEntity2 = CreateEntity<Player>(50, sf::Color::Blue);
-	pEntity2->SetPosition(100, 300);
-	pEntity2->SetRigidBody(true);
-	pEntity2->SetHasBall(true);
-	pEntity2->SetTeam(2);
+	rugbymen1 = CreateEntity<Player>(35, sf::Color::Cyan);
+	rugbymen1->SetPosition(175,125);
+	mRugby.push_back(rugbymen1);
+	rugbymen1->SetTeam(1);
 
-	rugbymen1 = CreateEntity<Player>(50, sf::Color::Blue);
-	rugbymen1->SetPosition(300, 300);
-	rugbymen1->SetRigidBody(true);
-	rugbymen1->SetHasBall(false);
-	rugbymen1->SetTeam(2);
+	 rugbymen2 = CreateEntity<Player>(35, sf::Color::Cyan);
+	rugbymen2->SetPosition(300, 325);
+	rugbymen2->SetHasBall(true);
+	mRugby.push_back(rugbymen2);
+	rugbymen2->SetTeam(1);
+
+	rugbymen3  = CreateEntity<Player>(35, sf::Color::Cyan);
+	rugbymen3->SetPosition(175, 595);
+	mRugby.push_back(rugbymen3);
+	rugbymen3->SetTeam(1);
+
+	rugbymen4 = CreateEntity<Player>(35, sf::Color::Cyan);
+	rugbymen4->SetPosition(50, 670);
+	mRugby.push_back(rugbymen4);
+	rugbymen4->SetTeam(1);
+
+	Player* pEntity1 = CreateEntity<Player>(35, sf::Color::Magenta);
+	pEntity1->SetPosition(800, 800);
+	mRugby.push_back(pEntity1);
+	pEntity1->SetTeam(2);
+
+	Player* pEntity2 = CreateEntity<Player>(50, sf::Color::Magenta);
+	pEntity2->SetPosition(400, 400);
+	mRugby.push_back(pEntity2);
+	pEntity2->SetTeam(2);
 
 	pEntitySelected = nullptr;
 }
@@ -39,10 +51,12 @@ void RugbyScene::OnEvent(const sf::Event& event)
 
 	if (event.mouseButton.button == sf::Mouse::Button::Right)
 	{
-		TrySetSelectedEntity(pEntity1, event.mouseButton.x, event.mouseButton.y);
-		TrySetSelectedEntity(pEntity2, event.mouseButton.x, event.mouseButton.y);
+
 		TrySetSelectedEntity(rugbymen, event.mouseButton.x, event.mouseButton.y);
 		TrySetSelectedEntity(rugbymen1, event.mouseButton.x, event.mouseButton.y);
+		TrySetSelectedEntity(rugbymen2, event.mouseButton.x, event.mouseButton.y);
+		TrySetSelectedEntity(rugbymen3, event.mouseButton.x, event.mouseButton.y);
+		TrySetSelectedEntity(rugbymen4, event.mouseButton.x, event.mouseButton.y);
 	}
 
 	if (event.mouseButton.button == sf::Mouse::Button::Left)
@@ -50,11 +64,13 @@ void RugbyScene::OnEvent(const sf::Event& event)
 		if (pEntitySelected != nullptr)
 		{
 			pEntitySelected->GoToPosition(event.mouseButton.x, event.mouseButton.y, 100.f);
+			pEntitySelected->PassBall();
+		
 		}
 	}
 }
 
-void RugbyScene::TrySetSelectedEntity(Entity* pEntity, int x, int y)
+void RugbyScene::TrySetSelectedEntity(Player* pEntity, int x, int y)
 {
 	if (pEntity->IsInside(x, y) == false)
 		return;
@@ -69,4 +85,8 @@ void RugbyScene::OnUpdate()
 		sf::Vector2f position = pEntitySelected->GetPosition();
 		//Debug::DrawCircle(position.x, position.y, 10, sf::Color::Blue);
 	}
+}
+
+std::vector<Player*> RugbyScene::GetRugbyMen() {
+	return mRugby;
 }
