@@ -16,17 +16,46 @@ void Player::OnInitialize() {
 	SetRigidBody(true);
 
 	//PlayerHasBall
-	{
-		Action<Player>* pIdle = mpStateMachine->CreateAction<PlayerAction_HasBall>(State::HasBall);
-	}
+	 {
+		Action<Player>* pHasBall = mpStateMachine->CreateAction<PlayerAction_HasBall>(State::HasBall);
+		{
+			//auto transition = pHasBall->CreateTransition(State::Shooting);
+			//auto condition = transition->AddCondition<PlantCondition_ZombieOnLane>();
+		}
+	 }
 	//EnnemyHasBall
 	{
-		Action<Player>* pIdle = mpStateMachine->CreateAction<PlayerAction_EnnemyHasBall>(State::EnnemyHasBall);
+		Action<Player>* pEnnemyHasBall = mpStateMachine->CreateAction<PlayerAction_EnnemyHasBall>(State::EnnemyHasBall);
+		{
+
+		}
 	}
 	//AllyHasBall
 	{
-		Action<Player>* pIdle = mpStateMachine->CreateAction<PlayerAction_AllyHasBall>(State::AllyHasBall);
+		Action<Player>* pAllyHasBall = mpStateMachine->CreateAction<PlayerAction_AllyHasBall>(State::AllyHasBall);
+		{
+
+		}
 	}
+	//BallOnTheGround
+	{
+		Action<Player>* pBallOnGround = mpStateMachine->CreateAction<PlayerAction_AllyHasBall>(State::BallOnTheGround);
+		{
+			{
+				auto transition = pBallOnGround->CreateTransition(State::AllyHasBall);
+				auto condition = transition->AddCondition<PlayerCondition_GetBall>();
+			}
+			{
+				auto transition = pBallOnGround->CreateTransition(State::EnnemyHasBall);
+				auto condition = transition->AddCondition<PlayerCondition_EnnemyGetBall>();
+			}
+			{
+				auto transition = pBallOnGround->CreateTransition(State::HasBall);
+				auto condition = transition->AddCondition<PlayerCondition_AllyGetBall>();
+			}
+		}
+	}
+
 }
 void Player::OnCollision(Entity* other)
 {
@@ -65,7 +94,7 @@ void Player::OnCollision(Entity* other)
 	 if (mHasBoost) {
 		 if (mBoostTime >= 0) {
 			 mBoostTime -= GetDeltaTime();
-			 SetSpeed(400);
+			 SetSpeed(150);
 		 }
 		 else if (mBoostTime < 0) {
 			 mHasBoost = false;
@@ -138,6 +167,6 @@ void Player::OnCollision(Entity* other)
 	 }
  }
 
- bool Player::EnnemyHasBall() {
+ bool Player::DoesEnnemyHasBall() {
 	 return mHasBall;
  }

@@ -1,7 +1,8 @@
 #pragma once
 #include "Entity.h"
+#include "StateMachine.h"
 
-class PlayerState;
+
 class Player : public Entity
 {
 	bool mHasBall = false;
@@ -10,7 +11,6 @@ class Player : public Entity
 	float mTimeBeforeInvic = 0;
 	float mBoostTime = 2;
 	bool mHasBoost = false;
-	PlayerState* mState;
 	StateMachine<Player>* mpStateMachine;
 
 	enum State
@@ -18,6 +18,7 @@ class Player : public Entity
 		HasBall,
 		EnnemyHasBall,
 		AllyHasBall,
+		BallOnTheGround,
 
 		Count
 	};
@@ -26,11 +27,20 @@ public:
 	void SetRole(char roleLetter);
 	void SetTeam(int team);
 	void SetHasBall(bool HasBall);
-	bool EnnemyHasBall();
+	bool DoesEnnemyHasBall();
 	void PassBall();
 	void OnCollision(Entity* other) override;
 	virtual void OnUpdate();
 	virtual void OnInitialize();
 	virtual void OnDestroy();
+
+protected :
+	friend class PlayerAction_HasBall;
+	friend class PlayerAction_EnnemyHasBall;
+	friend class PlayerAction_AllyHasBall;
+
+	friend class PlayerCondition_GetBall;
+	friend class PlayerCondition_EnnemyGetBall;
+	friend class PlayerCondition_AllyGetBall;
 };
 
