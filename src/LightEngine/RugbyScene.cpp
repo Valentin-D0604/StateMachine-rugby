@@ -15,7 +15,7 @@ void RugbyScene::OnInitialize()
 	mRugby.push_back(rugbymen1);
 	rugbymen1->SetTeam(1);
 
-	 rugbymen2 = CreateEntity<Player>(35, sf::Color::Cyan);
+	rugbymen2 = CreateEntity<Player>(35, sf::Color::Cyan);
 	rugbymen2->SetPosition(300, 325);
 	rugbymen2->SetHasBall(true);
 	mRugby.push_back(rugbymen2);

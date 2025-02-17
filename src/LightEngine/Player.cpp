@@ -1,12 +1,32 @@
-#include "Player.h"
+
 #include <iostream>
+
+#include "Player.h"
 #include "RugbyScene.h"
 #include "Ball.h"
+
 #include "Debug.h"
-#include "PlayerState.h"
+#include "StateMachine.h"
+
+#include "PlayerAction.h"
+#include "PlayerCondition.h"
 
 void Player::OnInitialize() {
+	mpStateMachine = new StateMachine<Player>(this, State::Count);
 	SetRigidBody(true);
+
+	//PlayerHasBall
+	{
+		Action<Player>* pIdle = mpStateMachine->CreateAction<PlayerAction_HasBall>(State::HasBall);
+	}
+	//EnnemyHasBall
+	{
+		Action<Player>* pIdle = mpStateMachine->CreateAction<PlayerAction_EnnemyHasBall>(State::EnnemyHasBall);
+	}
+	//AllyHasBall
+	{
+		Action<Player>* pIdle = mpStateMachine->CreateAction<PlayerAction_AllyHasBall>(State::AllyHasBall);
+	}
 }
 void Player::OnCollision(Entity* other)
 {
@@ -76,12 +96,6 @@ void Player::OnCollision(Entity* other)
 		 ball->SetPosition(GetPosition().x, GetPosition().y);
 		 ball->GoToPosition(selectedTeamate->GetPosition().x, selectedTeamate->GetPosition().y, 200);
 	 }
- }
-
- void Player::SetState(PlayerState* newState) {
-	 delete mState;
-	 mState = newState;
-	 mState->Start(this);
  }
 
  void Player::SetTeam(int team) {
