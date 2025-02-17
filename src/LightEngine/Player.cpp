@@ -11,6 +11,11 @@
 #include "PlayerAction.h"
 #include "PlayerCondition.h"
 
+/* TODO
+- bool "receive a pass" + "is doing a pass" if a player is targeted for a pass by an ally/ an ally or ennemly is doing a pass ? maybe allow another state
+- AllyLoseBall == EnnemyLoseBall ? so just a "ball on the ground" ?
+*/
+
 void Player::OnInitialize() {
 	mpStateMachine = new StateMachine<Player>(this, State::Count);
 	SetRigidBody(true);
@@ -18,41 +23,81 @@ void Player::OnInitialize() {
 	//PlayerHasBall
 	 {
 		Action<Player>* pHasBall = mpStateMachine->CreateAction<PlayerAction_HasBall>(State::HasBall);
-		{
-			//auto transition = pHasBall->CreateTransition(State::Shooting);
-			//auto condition = transition->AddCondition<PlantCondition_ZombieOnLane>();
+		{//ball on the ground
+			auto transition = pHasBall->CreateTransition(State::BallOnTheGround);
+			auto condition = transition->AddCondition<PlayerCondition_LoseBall>();
 		}
 	 }
 	//EnnemyHasBall
 	{
 		Action<Player>* pEnnemyHasBall = mpStateMachine->CreateAction<PlayerAction_EnnemyHasBall>(State::EnnemyHasBall);
-		{
-
+		{//ball on the ground
+			auto transition = pEnnemyHasBall->CreateTransition(State::BallOnTheGround);
+			auto condition = transition->AddCondition<PlayerCondition_EnnemyLoseBall>();
 		}
 	}
 	//AllyHasBall
 	{
 		Action<Player>* pAllyHasBall = mpStateMachine->CreateAction<PlayerAction_AllyHasBall>(State::AllyHasBall);
-		{
-
+		{//ball on the ground
+			auto transition = pAllyHasBall->CreateTransition(State::BallOnTheGround);
+			auto condition = transition->AddCondition<PlayerCondition_AllyLoseBall>();
+		}
+		{//ally give you the ball
+			auto transition = pAllyHasBall->CreateTransition(State::HasBall);
+			auto condition = transition->AddCondition<PlayerCondition_GetBall>();
 		}
 	}
 	//BallOnTheGround
 	{
-		Action<Player>* pBallOnGround = mpStateMachine->CreateAction<PlayerAction_AllyHasBall>(State::BallOnTheGround);
+		Action<Player>* pBallOnGround = mpStateMachine->CreateAction<PlayerAction_BallOnTheGround>(State::BallOnTheGround);
 		{
-			{
-				auto transition = pBallOnGround->CreateTransition(State::AllyHasBall);
+			{//ally obtain ball
+				auto transition = pBallOnGround->CreateTransition(State::HasBall);
 				auto condition = transition->AddCondition<PlayerCondition_GetBall>();
 			}
-			{
+			{// ennemy obtain ball
 				auto transition = pBallOnGround->CreateTransition(State::EnnemyHasBall);
 				auto condition = transition->AddCondition<PlayerCondition_EnnemyGetBall>();
 			}
-			{
-				auto transition = pBallOnGround->CreateTransition(State::HasBall);
+			{// you obtain ball
+				auto transition = pBallOnGround->CreateTransition(State::AllyHasBall);
 				auto condition = transition->AddCondition<PlayerCondition_AllyGetBall>();
 			}
+		}
+	}
+	//Ally doing a pass
+	{
+		Action<Player>* pAllypass = mpStateMachine->CreateAction<PlayerAction_AllyDoingApass>(State::AllyDoingPass);
+		{
+			{//Pass to you
+				auto transition = pAllypass->CreateTransition(State::HasBall);
+				auto condition = transition->AddCondition<PlayerCondition_GetBall>();
+			}
+			{ //Pass to another ally
+				auto transition = pAllypass->CreateTransition(State::AllyHasBall);
+				auto condition = transition->AddCondition<PlayerCondition_GetBall>();
+			}
+			{ //ball fall on the ground
+				auto transition = pAllypass->CreateTransition(State::BallOnTheGround);
+				auto condition = transition->AddCondition<PlayerCondition_AllyLoseBall>();
+			}
+			
+		}
+	}
+	//Ennemy doing a pass
+	{
+		Action<Player>* pEnnemyPass = mpStateMachine->CreateAction<PlayerAction_EnnemyDoingApass>(State::EnnemyDoingPass);
+		{
+			{ //Pass to another ennemy
+				auto transition = pEnnemyPass->CreateTransition(State::EnnemyHasBall);
+				auto condition = transition->AddCondition<PlayerCondition_EnnemyGetBall>();
+			}
+			{ //ball fall on the ground
+				auto transition = pEnnemyPass->CreateTransition(State::BallOnTheGround);
+				auto condition = transition->AddCondition<PlayerCondition_AllyLoseBall>();
+			}
+	
 		}
 	}
 

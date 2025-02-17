@@ -34,3 +34,27 @@ public:
 	void OnEnd(Player* player) override;
 };
 
+class PlayerAction_receiveBall : public Action<Player>
+{
+public:
+	void OnStart(Player* player) override;
+	void OnUpdate(Player* player) override;
+	void OnEnd(Player* player) override;
+};
+
+class PlayerAction_AllyDoingApass : public Action<Player>
+{
+public:
+	void OnStart(Player* player) override;
+	void OnUpdate(Player* player) override;
+	void OnEnd(Player* player) override;
+};
+
+class PlayerAction_EnnemyDoingApass : public Action<Player>
+{
+public:
+	void OnStart(Player* player) override;
+	void OnUpdate(Player* player) override;
+	void OnEnd(Player* player) override;
+};
+

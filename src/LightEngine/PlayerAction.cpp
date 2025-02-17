@@ -47,3 +47,38 @@ void PlayerAction_BallOnTheGround::OnUpdate(Player* player)
 void PlayerAction_BallOnTheGround::OnEnd(Player* player)
 {
 }
+
+void PlayerAction_receiveBall::OnStart(Player* player)
+{
+}
+
+void PlayerAction_receiveBall::OnUpdate(Player* player)
+{
+}
+
+void PlayerAction_receiveBall::OnEnd(Player* player)
+{
+}
+
+void PlayerAction_AllyDoingApass::OnStart(Player* player)
+{
+}
+
+void PlayerAction_AllyDoingApass::OnUpdate(Player* player)
+{
+}
+
+void PlayerAction_AllyDoingApass::OnEnd(Player* player)
+{
+}
+
+void PlayerAction_EnnemyDoingApass::OnStart(Player* player)
+{
+}
+
+void PlayerAction_EnnemyDoingApass::OnUpdate(Player* player)
+{
+}
+
+void PlayerAction_EnnemyDoingApass::OnEnd(Player* player)
+{

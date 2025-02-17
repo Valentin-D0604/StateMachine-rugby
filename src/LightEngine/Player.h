@@ -19,6 +19,8 @@ class Player : public Entity
 		EnnemyHasBall,
 		AllyHasBall,
 		BallOnTheGround,
+		AllyDoingPass,
+		EnnemyDoingPass,
 
 		Count
 	};
