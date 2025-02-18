@@ -7,7 +7,6 @@ void PlayerAction_HasBall::OnStart(Player* player) {
 }
 
 void PlayerAction_HasBall::OnUpdate(Player* player) {
-	std::cout << "Action";
 	player->GoToDirection(player->GetPosition().x+10, player->GetPosition().y, 500);
 }
 

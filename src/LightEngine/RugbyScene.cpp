@@ -1,7 +1,10 @@
 #include "RugbyScene.h"
 #include "Player.h"
+#include "Ball.h"
 
 #include "Debug.h"
+
+#include <iostream>
 
 void RugbyScene::OnInitialize()
 {
@@ -57,7 +60,6 @@ void RugbyScene::OnInitialize()
 		Player* rugbymen2c = CreateEntity<Player>(35, sf::Color(20,70,255));
 		rugbymen2c->SetRole('m');
 		rugbymen2c->SetOriginalPosition(1280-300, (720 / 10) * 5);
-		//rugbymen2c->SetHasBall(true);
 		rugbymen2c->SetTeam(2);
 		mRugby.push_back(rugbymen2c);
 
@@ -72,8 +74,9 @@ void RugbyScene::OnInitialize()
 		rugbymen2e->SetRole('b');
 		rugbymen2e->SetTeam(2);
 		mRugby.push_back(rugbymen2e);
-	}
 
+	}
+	ball = CreateEntity<Ball>(20, sf::Color::White);
 	pEntitySelected = nullptr;
 }
 
@@ -202,5 +205,8 @@ void RugbyScene::OnUpdate()
 
 std::vector<Player*> RugbyScene::GetRugbyMen() {
 	return mRugby;
+}
 
+Ball* RugbyScene::GetBall() {
+	return ball;
 }

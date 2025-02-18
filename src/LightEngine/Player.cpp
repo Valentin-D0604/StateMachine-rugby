@@ -111,17 +111,26 @@ void Player::OnInitialize() {
 		}
 	}
 	if (mHasBall) { mpStateMachine->SetState(State::HasBall); }
+	else if (!mHasBall) {
+		RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
+		std::vector<Player*> Teamate = scene->GetRugbyMen();
+		for (int i = 0 ; i < scene->GetRugbyMen().size();i++) {
+			if (Teamate[i]->mHasBall) {
+				if (Teamate[i]->IsTag(mTag))mpStateMachine->SetState(State::AllyHasBall);
+				else { mpStateMachine->SetState(State::EnnemyHasBall); }
+			}
+		}
+	}
 }
 void Player::OnCollision(Entity* other)
 {
-
+	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
 		if (mTimeBeforeInvic >= 0) {
 			mTimeBeforeInvic -= GetDeltaTime();
 			return;
 		}
 		if (!mHasBoost) {
-			if (!other->IsTag(mTag)) {
-				std::cout << "Collision detected" << std::endl;
+			if (!other->IsTag(mTag)&& !other->IsTag(scene->Ballon)) {
 				Player* otherPlayer = dynamic_cast<Player*>(other);
 				if (otherPlayer) {
 					if (!mHasBall && otherPlayer->mHasBall) {
@@ -136,6 +145,10 @@ void Player::OnCollision(Entity* other)
 					}
 				}
 			}
+			else if (other->IsTag(scene->Ballon)) {
+				std::cout << "gotBall"; 
+				SetHasBall(true);
+			}
 		}
 		mTimeBeforeInvic = 1.5f;
 	
@@ -145,7 +158,7 @@ const char* Player::GetStateName(State state) const
 {
 	switch (state)
 	{
-	case HasBall: return "HasBamm";
+	case HasBall: return "HasBall";
 	case AllyHasBall: return "AllyHasBall";
 	case EnnemyHasBall: return "EnnemyHasBall";
 	case BallOnTheGround: return "BallOnTheGround";
@@ -157,9 +170,7 @@ const char* Player::GetStateName(State state) const
 
  void Player::OnUpdate() {
 	 const char* stateName = GetStateName((Player::State)mpStateMachine->GetCurrentState());
-	 if (mHasBall) {
-		 Debug::DrawCircle(GetPosition().x, GetPosition().y, 10, sf::Color::White);
-	 }
+	 Debug::DrawText(GetPosition().x, GetPosition().y - 50, stateName, 0.5f, 0.5f, sf::Color::Red);
 	 if (mHasBoost) {
 		 if (mBoostTime >= 0) {
 			 mBoostTime -= GetDeltaTime();
@@ -187,8 +198,8 @@ const char* Player::GetStateName(State state) const
 		 if (!mHasBall) return;
 		 if (mHasBoost) return;
 		 if (!Teamate[i]->IsTag(mTag)) continue;
-		 if (Teamate[i]->GetTeam() == 1) { if (Teamate[i]->GetPosition().x >= GetPosition().x) continue; }
-		 if (Teamate[i]->GetTeam() == 2) { if (Teamate[i]->GetPosition().x <= GetPosition().x) continue; }
+		 if (Teamate[i]->GetTeam() == scene->Team1) { if (Teamate[i]->GetPosition().x >= GetPosition().x) continue; }
+		 if (Teamate[i]->GetTeam() == scene->Team2) { if (Teamate[i]->GetPosition().x <= GetPosition().x) continue; }
 		 if (selectedTeamate == nullptr) {
 			 selectedTeamate = Teamate[i]; 
 		 }
@@ -200,7 +211,7 @@ const char* Player::GetStateName(State state) const
 		 mIsDoingPass = true;
 		 selectedTeamate->setReceive(true);
 		 SetHasBall(false);
-		 Ball* ball = CreateEntity<Ball>(10, sf::Color::White);
+		 Ball* ball = scene->GetBall();
 		 ball->SetPosition(GetPosition().x, GetPosition().y);
 		 ball->GoToPosition(selectedTeamate->GetPosition().x, selectedTeamate->GetPosition().y, 200);
 	 }

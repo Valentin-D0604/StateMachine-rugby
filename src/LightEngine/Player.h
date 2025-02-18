@@ -2,7 +2,6 @@
 #include "Entity.h"
 #include "StateMachine.h"
 
-
 class Player : public Entity
 {
 
@@ -46,12 +45,15 @@ public:
 	virtual void OnDestroy();
 
 protected :
-	friend class PlayerAction_HasBall;
-	friend class PlayerAction_EnnemyHasBall;
-	friend class PlayerAction_AllyHasBall;
-
 	friend class PlayerCondition_GetBall;
 	friend class PlayerCondition_EnnemyGetBall;
 	friend class PlayerCondition_AllyGetBall;
+
+	friend class PlayerCondition_LoseBall;
+	friend class PlayerCondition_IsBallFree;
+	friend class PlayerCondition_AllyDoingApass;
+
+	friend class PlayerCondition_EnnemyDoingApass;
+	friend class Ball;
 };
 
