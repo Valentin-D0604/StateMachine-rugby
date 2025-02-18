@@ -7,6 +7,8 @@ class Player : public Entity
 {
 
 	bool mReceivePass = false, mIsDoingPass = false;
+protected:
+	sf::Vector2f ogPosition;
 	int mTeam;
 	char playerRole;
 	float mTimeBeforeInvic = 0;
@@ -33,6 +35,8 @@ public:
 	int GetTeam();
 	void SetTeam(int team);
 	void SetHasBall(bool HasBall);
+	sf::Vector2f GetOriginalPosition();
+	void SetOriginalPosition(float _x, float _y);
 	bool DoesEnnemyHasBall();
 	void PassBall();
 	void OnCollision(Entity* other) override;

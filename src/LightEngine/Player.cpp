@@ -250,6 +250,17 @@ const char* Player::GetStateName(State state) const
 	 }
  }
 
+ sf::Vector2f Player::GetOriginalPosition()
+ {
+	 return ogPosition;
+ }
+
+ void Player::SetOriginalPosition(float _x, float _y)
+ {
+	 ogPosition = sf::Vector2f(_x, _y);
+	 SetPosition(ogPosition.x, ogPosition.y);
+ }
+
  bool Player::DoesEnnemyHasBall() {
 	 return mHasBall;
  }

@@ -46,7 +46,6 @@ bool PlayerCondition_IsBallFree::OnTest(Player* owner)
 	for (int i = 0; i < scene->GetRugbyMen().size();i++) {
 		if (Teamate[i]->mHasBall) return false;
 	}
-
 	return false;
 }
 
