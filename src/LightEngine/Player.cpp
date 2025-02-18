@@ -13,7 +13,6 @@
 
 /* TODO
 - bool "receive a pass" + "is doing a pass" if a player is targeted for a pass by an ally/ an ally or ennemly is doing a pass ? maybe allow another state
-- AllyLoseBall == EnnemyLoseBall ? so just a "ball on the ground" ?
 */
 
 void Player::OnInitialize() {
