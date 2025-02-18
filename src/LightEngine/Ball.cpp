@@ -21,13 +21,15 @@ void Ball::OnUpdate() {
 	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
 	std::vector<Player*> Teamate = scene->GetRugbyMen();
 	for (int i = 0; i < scene->GetRugbyMen().size();i++) {
-		if (!Teamate[i]->mHasBall) continue;
-		SetPosition(Teamate[i]->GetPosition().x, Teamate[i]->GetPosition().y);
+		if (!Teamate[i]->IsColliding(this)) continue;
+		Holder = Teamate[i];
+		SetPosition(Holder->GetPosition().x, Holder->GetPosition().y);
 	}
 }
 
 void Ball::OnInitialize() {
 	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
+	Holder = scene->GetRugbyMen()[2];
 	SetTag(scene->Ballon);
 }
 
@@ -37,4 +39,11 @@ void Ball::OnDestroy() {
 
 void Ball::BallStop() {
 	GoToPosition(GetPosition().x, GetPosition().y);
+}
+
+Player* Ball::GetHolder() {
+	if (Holder != nullptr) {
+		return Holder;
+	}
+	return 0;
 }

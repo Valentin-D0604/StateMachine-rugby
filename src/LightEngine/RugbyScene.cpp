@@ -11,7 +11,7 @@ void RugbyScene::OnInitialize()
 
 	//Team 1 - RED
 	{
-		Player* rugbymen = CreateEntity<Player>(35, sf::Color(250,210,20));
+		Player* rugbymen = CreateEntity<Player>(35, sf::Color(250,210,20)); // it trigger GetHolder
 		rugbymen->SetOriginalPosition(50, 720 / 10);
 		rugbymen->SetRole('t');
 		rugbymen->SetTeam(1);
@@ -104,8 +104,13 @@ void RugbyScene::OnEvent(const sf::Event& event)
 		if (pEntitySelected != nullptr)
 		{
 			pEntitySelected->GoToPosition(event.mouseButton.x, event.mouseButton.y, 100.f);
-			//pEntitySelected->PassBall();
 		
+		}
+	}
+	if (event.mouseButton.button == sf::Mouse::Button::Middle) {
+		if (pEntitySelected != nullptr)
+		{
+			pEntitySelected->PassBall();
 		}
 	}
 }
@@ -140,7 +145,7 @@ void RugbyScene::OnUpdate()
 		sf::Vector2f position = pEntitySelected->GetPosition();
 
 		//TOUCHDOWNS
-			if (pEntitySelected->mHasBall) {
+			if (GetBall()->GetHolder() == pEntitySelected) {
 				if (position.x <= 128 + 35 && pEntitySelected->GetTeam() == Tag::Team2) {
 					ResetPositions();
 					scoreTeam2 += 1;
@@ -148,8 +153,8 @@ void RugbyScene::OnUpdate()
 					//Give ball to lead team 1
 					for (Player* player : mRugby) {
 						if (player->GetTeam() == Tag::Team1 && player->GetRole() == 'm') {
-							pEntitySelected->mHasBall = false;
-							player->mHasBall = true;
+							//pEntitySelected->mHasBall = false;
+							//player->mHasBall = true;
 						}
 					}
 				}
@@ -160,8 +165,8 @@ void RugbyScene::OnUpdate()
 					//Give ball to lead team 2
 					for (Player* player : mRugby) {
 						if (player->GetTeam() == Tag::Team2 && player->GetRole() == 'm') {
-							pEntitySelected->mHasBall = false;
-							player->mHasBall = true;
+							//pEntitySelected->mHasBall = false;
+							//player->mHasBall = true;
 						}
 					}
 				}

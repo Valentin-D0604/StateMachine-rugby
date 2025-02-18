@@ -21,7 +21,7 @@ void Player::OnInitialize() {
 	//PlayerHasBall
 	 {
 		Action<Player>* pHasBall = mpStateMachine->CreateAction<PlayerAction_HasBall>(State::HasBall);
-		{//ball on the ground
+		{//balls on the ground
 			auto transition = pHasBall->CreateTransition(State::BallOnTheGround);
 			auto condition = transition->AddCondition<PlayerCondition_LoseBall>();
 		}
@@ -110,12 +110,17 @@ void Player::OnInitialize() {
 	
 		}
 	}
-	if (mHasBall) { mpStateMachine->SetState(State::HasBall); }
-	else if (!mHasBall) {
+	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
+	if (scene->GetBall()->GetHolder() == this) { mpStateMachine->SetState(State::HasBall); }
+	else if (scene->GetBall()->GetHolder() != this)
+	{
 		RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
 		std::vector<Player*> Teamate = scene->GetRugbyMen();
-		for (int i = 0 ; i < scene->GetRugbyMen().size();i++) {
-			if (Teamate[i]->mHasBall) {
+
+		for (int i = 0 ; i < scene->GetRugbyMen().size();i++) 
+		{
+			if (scene->GetBall()->GetHolder() == Teamate[i])
+			{
 				if (Teamate[i]->IsTag(mTag))mpStateMachine->SetState(State::AllyHasBall);
 				else { mpStateMachine->SetState(State::EnnemyHasBall); }
 			}
@@ -133,12 +138,12 @@ void Player::OnCollision(Entity* other)
 			if (!other->IsTag(mTag)&& !other->IsTag(scene->Ballon)) {
 				Player* otherPlayer = dynamic_cast<Player*>(other);
 				if (otherPlayer) {
-					if (!mHasBall && otherPlayer->mHasBall) {
+					if (scene->GetBall()->GetHolder() != this && scene->GetBall()->GetHolder() == otherPlayer) {
 						SetHasBall(true);
 						otherPlayer->SetHasBall(false); // Assurer le transfert de la balle
 						std::cout << "GetBall" << std::endl;
 					}
-					else if (mHasBall) {
+					else if (scene->GetBall()->GetHolder() == this) {
 						SetHasBall(false);
 						otherPlayer->SetHasBall(true);
 						std::cout << "LostBall" << std::endl;
@@ -195,7 +200,7 @@ const char* Player::GetStateName(State state) const
 	 RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
 	 std::vector<Player*> Teamate = scene->GetRugbyMen();
 	 for (int i = 0; i < scene->GetRugbyMen().size();i++) {
-		 if (!mHasBall) return;
+		 if (scene->GetBall()->GetHolder() != this) return;
 		 if (mHasBoost) return;
 		 if (!Teamate[i]->IsTag(mTag)) continue;
 		 if (Teamate[i]->GetTeam() == scene->Team1) { if (Teamate[i]->GetPosition().x >= GetPosition().x) continue; }
@@ -255,10 +260,7 @@ const char* Player::GetStateName(State state) const
  }
 
  void Player::SetHasBall(bool ball) {
-	 mHasBall = ball;
-	if (mHasBall) {
 		mHasBoost = true;
-	 }
  }
 
  sf::Vector2f Player::GetOriginalPosition()
@@ -270,10 +272,6 @@ const char* Player::GetStateName(State state) const
  {
 	 ogPosition = sf::Vector2f(_x, _y);
 	 SetPosition(ogPosition.x, ogPosition.y);
- }
-
- bool Player::DoesEnnemyHasBall() {
-	 return mHasBall;
  }
 
  void Player::setReceive(bool receive) {

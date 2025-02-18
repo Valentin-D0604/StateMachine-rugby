@@ -27,7 +27,7 @@ protected:
 		Count
 	};
 public:
-	bool mHasBall = false;
+	//bool mHasBall = false;
 	const char* GetStateName(State state) const;
 	char GetRole();
 	void SetRole(char roleLetter);
@@ -36,7 +36,6 @@ public:
 	void SetHasBall(bool HasBall);
 	sf::Vector2f GetOriginalPosition();
 	void SetOriginalPosition(float _x, float _y);
-	bool DoesEnnemyHasBall();
 	void PassBall();
 	void OnCollision(Entity* other) override;
 	void setReceive(bool receive);
