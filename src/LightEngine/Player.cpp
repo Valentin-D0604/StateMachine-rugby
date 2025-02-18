@@ -111,7 +111,10 @@ void Player::OnInitialize() {
 		}
 	}
 	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
-	if (scene->GetBall()->GetHolder() == this) { mpStateMachine->SetState(State::HasBall); }
+	Player* holder = scene->GetBall()->GetHolder();
+	if (holder && holder == this) {
+		mpStateMachine->SetState(State::HasBall);
+	}
 	else if (scene->GetBall()->GetHolder() != this)
 	{
 		RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
@@ -261,6 +264,8 @@ const char* Player::GetStateName(State state) const
 
  void Player::SetHasBall(bool ball) {
 		mHasBoost = true;
+		RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
+		scene->GetBall()->SetHolder(this);
  }
 
  sf::Vector2f Player::GetOriginalPosition()

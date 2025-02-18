@@ -8,7 +8,7 @@
 
 void RugbyScene::OnInitialize()
 {
-
+	ball = CreateEntity<Ball>(20, sf::Color::White);
 	//Team 1 - RED
 	{
 		Player* rugbymen = CreateEntity<Player>(35, sf::Color(250,210,20)); // it trigger GetHolder
@@ -42,7 +42,6 @@ void RugbyScene::OnInitialize()
 		rugbymen4->SetTeam(1);
 		mRugby.push_back(rugbymen4);
 	}
-
 	//Team 2 - BLUE
 	{
 		Player* rugbymen2a = CreateEntity<Player>(35, sf::Color(100,50,240));
@@ -76,7 +75,10 @@ void RugbyScene::OnInitialize()
 		mRugby.push_back(rugbymen2e);
 
 	}
+	ball->Destroy();
+	Player* player = ball->GetHolder();
 	ball = CreateEntity<Ball>(20, sf::Color::White);
+	ball->SetHolder(player);
 	pEntitySelected = nullptr;
 }
 

@@ -9,6 +9,7 @@ class Ball : public Entity
 public:
 	void BallStop();
 	void OnCollision(Entity* other) override;
+	void SetHolder(Player* player);
 	virtual void OnUpdate();
 	virtual void OnInitialize();
 	virtual void OnDestroy();
