@@ -82,3 +82,4 @@ void PlayerAction_EnnemyDoingApass::OnUpdate(Player* player)
 
 void PlayerAction_EnnemyDoingApass::OnEnd(Player* player)
 {
+}

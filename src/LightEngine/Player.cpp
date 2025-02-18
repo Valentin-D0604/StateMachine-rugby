@@ -33,7 +33,7 @@ void Player::OnInitialize() {
 		Action<Player>* pEnnemyHasBall = mpStateMachine->CreateAction<PlayerAction_EnnemyHasBall>(State::EnnemyHasBall);
 		{//ball on the ground
 			auto transition = pEnnemyHasBall->CreateTransition(State::BallOnTheGround);
-			auto condition = transition->AddCondition<PlayerCondition_EnnemyLoseBall>();
+			auto condition = transition->AddCondition<PlayerCondition_IsBallFree>();
 		}
 	}
 	//AllyHasBall
@@ -41,7 +41,7 @@ void Player::OnInitialize() {
 		Action<Player>* pAllyHasBall = mpStateMachine->CreateAction<PlayerAction_AllyHasBall>(State::AllyHasBall);
 		{//ball on the ground
 			auto transition = pAllyHasBall->CreateTransition(State::BallOnTheGround);
-			auto condition = transition->AddCondition<PlayerCondition_AllyLoseBall>();
+			auto condition = transition->AddCondition<PlayerCondition_IsBallFree>();
 		}
 		{//ally give you the ball
 			auto transition = pAllyHasBall->CreateTransition(State::HasBall);
@@ -80,7 +80,7 @@ void Player::OnInitialize() {
 			}
 			{ //ball fall on the ground
 				auto transition = pAllypass->CreateTransition(State::BallOnTheGround);
-				auto condition = transition->AddCondition<PlayerCondition_AllyLoseBall>();
+				auto condition = transition->AddCondition<PlayerCondition_IsBallFree>();
 			}
 			
 		}
