@@ -90,6 +90,9 @@ void RugbyScene::OnEvent(const sf::Event& event)
 
 	if (event.mouseButton.button == sf::Mouse::Button::Right)
 	{
+		if (pEntitySelected != nullptr) {
+			pEntitySelected->GoToPosition(pEntitySelected->GetPosition().x, pEntitySelected->GetPosition().y);
+		}
 		for (Player* player : mRugby) TrySetSelectedEntity(player, event.mouseButton.x, event.mouseButton.y);
 	}
 
@@ -98,7 +101,7 @@ void RugbyScene::OnEvent(const sf::Event& event)
 		if (pEntitySelected != nullptr)
 		{
 			pEntitySelected->GoToPosition(event.mouseButton.x, event.mouseButton.y, 100.f);
-			pEntitySelected->PassBall();
+			//pEntitySelected->PassBall();
 		
 		}
 	}
@@ -116,53 +119,44 @@ void RugbyScene::OnUpdate()
 {
 	Debug::DrawText(0, 0, "Score RED : " + std::to_string(scoreTeam1) + " | Score BLUE : " 
 		+ std::to_string(scoreTeam2), sf::Color::White);
-	//Touchdown lines
+
+	//Field
 	for (int i = 0; i < 5; i++) {
-		//collision rectangles
-		/*
-		Debug::DrawRectangle(0+i, 0+i, 1280-2*i, 360-2*i, sf::Color::Red);
+		//Role collision rectangles
+		/*Debug::DrawRectangle(0 + i, 0 + i, 1280 - 2 * i, 360 - 2 * i, sf::Color::Red);
 		Debug::DrawRectangle(0 + i, 360 + i, 1280 - 2 * i, 360 - 2 * i, sf::Color::Red);
 		Debug::DrawRectangle(0 + i, 360 / 3 + i, 1280 - 2 * i, 360 + 360/3 - 2 * i, sf::Color::Yellow);*/
-
+		
+		//Touchdown lines
 		Debug::DrawLine(126+i, 0, 126+i, 720, sf::Color(255, 50, 50, 150));
-
 		Debug::DrawLine(1280-126-i, 0, 1280-126-i, 720, sf::Color(50,50,255,150));
 	}
 
 	if (pEntitySelected != nullptr)
 	{
 		sf::Vector2f position = pEntitySelected->GetPosition();
-		if (position.y > 720 - 35) {
-			pEntitySelected->SetPosition(position.x, 720 - 35);
-		}
-		else if (position.y < 0 + 35) {
-			pEntitySelected->SetPosition(position.x, 35);
-		}
 
 		//TOUCHDOWNS
-		{
-			//VVV faire ca avec la balle plutot que toutes les entity 
-
 			if (pEntitySelected->mHasBall) {
-				if (position.x <= 128 + 35 && pEntitySelected->GetTeam() == 2) {
+				if (position.x <= 128 + 35 && pEntitySelected->GetTeam() == Tag::Team2) {
 					ResetPositions();
 					scoreTeam2 += 1;
 
 					//Give ball to lead team 1
 					for (Player* player : mRugby) {
-						if (player->GetTeam() == 1 && player->GetRole() == 'm') {
+						if (player->GetTeam() == Tag::Team1 && player->GetRole() == 'm') {
 							pEntitySelected->mHasBall = false;
 							player->mHasBall = true;
 						}
 					}
 				}
-				else if (position.x >= 1280 - 128 - 35 && pEntitySelected->GetTeam() == 1) {
+				else if (position.x >= 1280 - 128 - 35 && pEntitySelected->GetTeam() == Tag::Team1) {
 					ResetPositions();
 					scoreTeam1 += 1;
 
 					//Give ball to lead team 2
 					for (Player* player : mRugby) {
-						if (player->GetTeam() == 2 && player->GetRole() == 'm') {
+						if (player->GetTeam() == Tag::Team2 && player->GetRole() == 'm') {
 							pEntitySelected->mHasBall = false;
 							player->mHasBall = true;
 						}
@@ -170,34 +164,66 @@ void RugbyScene::OnUpdate()
 				}
 
 			}
-		}
-
-		position = pEntitySelected->GetPosition();
-
-		//Players movement limits
-		switch (pEntitySelected->GetRole()) {
-		case 't':
-			if (position.y >= 360-35) {
-				pEntitySelected->SetPosition(position.x, 359-35);
-			}
-			break;
-		case 'b':
-			if (position.y <= 360 + 35) {
-				pEntitySelected->SetPosition(position.x, 361 + 35);
-			}
-			break;
-		case 'm':
-			if (position.y <= 360 / 3 + 35) {
-				pEntitySelected->SetPosition(position.x, 360 / 3 + 1 + 35);
-			}
-			else if (position.y >= 360 + 2 * (360 / 3) - 35) {
-				pEntitySelected->SetPosition(position.x,359 + 2*(360 / 3) - 35);
-			}
-		}
 
 		//Debug::DrawCircle(position.x, position.y, 10, sf::Color::Blue);
 	}
 
+	//All players movement limits
+	for (Player* player : mRugby) {
+		sf::Vector2f position = player->GetPosition();
+
+		//Out of bounds
+		{
+			if (position.y > 720 - 35 && position.x > 1280 - 35) {
+				player->SetPosition(1280 - 35, 720 - 35);
+			}//Bot right corner
+			else if (position.y < 0 + 35 && position.x > 1280 - 35) {
+				player->SetPosition(1280 - 35, 35);
+			}//Top right corner
+			else if (position.y < 0 + 35 && position.x < 0 + 35) {
+				player->SetPosition(35, 35);
+			}//Top left corner
+			else if (position.y > 720 - 35 && position.x < 0 + 35) {
+				player->SetPosition(35, 720-35);
+			}//Bot left corner
+
+			else if (position.y > 720 - 35) {
+				player->SetPosition(position.x, 720 - 35);
+			}//Bot
+			else if (position.y < 0 + 35) {
+				player->SetPosition(position.x, 35);
+			}//Top
+			else if (position.x < 0 + 35) {
+				player->SetPosition(35, position.y);
+			}//Left
+			else if (position.x > 1280 - 35) {
+				player->SetPosition(1280 - 35, position.y);
+			}//Right
+		}
+
+		position = player->GetPosition();
+
+		//Role limits
+		switch (player->GetRole()) {
+		case 't':
+			if (position.y >= 360 - 35) {
+				player->SetPosition(position.x, 359 - 35);
+			}
+			break;
+		case 'b':
+			if (position.y <= 360 + 35) {
+				player->SetPosition(position.x, 361 + 35);
+			}
+			break;
+		case 'm':
+			if (position.y <= 360 / 3 + 35) {
+				player->SetPosition(position.x, 360 / 3 + 1 + 35);
+			}
+			else if (position.y >= 360 + 2 * (360 / 3) - 35) {
+				player->SetPosition(position.x, 359 + 2 * (360 / 3) - 35);
+			}
+		}
+	}
 }
 
 std::vector<Player*> RugbyScene::GetRugbyMen() {
