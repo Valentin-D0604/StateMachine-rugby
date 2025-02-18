@@ -6,53 +6,81 @@
 void RugbyScene::OnInitialize()
 {
 
+	//Team 1
+	{
+		Player* rugbymen = CreateEntity<Player>(35, sf::Color::Yellow);
+		rugbymen->SetOriginalPosition(50, 720 / 10);
+		rugbymen->SetRole('t');
+		rugbymen->SetTeam(1);
+		mRugby.push_back(rugbymen);
 
-	Player* rugbymen = CreateEntity<Player>(35, sf::Color::Cyan);
-	rugbymen->SetPosition(50, 50);
-	rugbymen->SetRole('t');
-	mRugby.push_back(rugbymen);
-	rugbymen->SetTeam(1);
+		Player* rugbymen1 = CreateEntity<Player>(35, sf::Color::Yellow);
+		rugbymen1->SetOriginalPosition(175, (720 / 10) * 2);
+		rugbymen1->SetRole('t');
+		rugbymen1->SetTeam(1);
+		mRugby.push_back(rugbymen1);
 
-	Player* rugbymen1 = CreateEntity<Player>(35, sf::Color::Cyan);
-	rugbymen1 = CreateEntity<Player>(35, sf::Color::Yellow);
-	rugbymen1->SetPosition(175,125);
-	rugbymen->SetRole('t');
-	mRugby.push_back(rugbymen1);
-	rugbymen1->SetTeam(1);
+		Player* rugbymen2 = CreateEntity<Player>(35, sf::Color::Red);
+		rugbymen2->SetRole('m');
+		rugbymen2->SetOriginalPosition(300, (720 / 10) * 5);
+		rugbymen2->SetHasBall(true);
+		rugbymen2->SetTeam(1);
+		mRugby.push_back(rugbymen2);
 
-	Player* rugbymen2 = CreateEntity<Player>(35, sf::Color::Cyan);
-	rugbymen2 = CreateEntity<Player>(35, sf::Color::Magenta);
-	rugbymen2->SetRole('m');
-	rugbymen2->SetPosition(300, 325);
-	rugbymen2->SetHasBall(true);
-	mRugby.push_back(rugbymen2);
-	rugbymen2->SetTeam(1);
+		Player* rugbymen3 = CreateEntity<Player>(35, sf::Color::Magenta);
+		rugbymen3->SetOriginalPosition(175, (720 / 10) * 8);
+		rugbymen3->SetRole('b');
+		rugbymen3->SetTeam(1);
+		mRugby.push_back(rugbymen3);
 
-	Player* rugbymen3  = CreateEntity<Player>(35, sf::Color::Cyan);
-	rugbymen3->SetPosition(175, 595);
-	mRugby.push_back(rugbymen3);
-	rugbymen->SetRole('b');
-	rugbymen3->SetTeam(1);
+		Player* rugbymen4 = CreateEntity<Player>(35, sf::Color::Magenta);
+		rugbymen4->SetOriginalPosition(50, (720 / 10) * 9);
+		rugbymen4->SetRole('b');
+		rugbymen4->SetTeam(1);
+		mRugby.push_back(rugbymen4);
+	}
 
-	Player* rugbymen4 = CreateEntity<Player>(35, sf::Color::Cyan);
-	rugbymen4->SetPosition(50, 670);
-	mRugby.push_back(rugbymen4);
-	rugbymen->SetRole('b');
-	rugbymen4->SetTeam(1);
+	//Team 2
+	{
+		Player* rugbymen2a = CreateEntity<Player>(35, sf::Color::Cyan);
+		rugbymen2a->SetOriginalPosition(1280-50, 720 / 10);
+		rugbymen2a->SetRole('t');
+		rugbymen2a->SetTeam(2);
+		mRugby.push_back(rugbymen2a);
 
-	Player* pEntity1 = CreateEntity<Player>(35, sf::Color::Green);
-	pEntity1->SetPosition(800, 200);
-	pEntity1->SetRole('T');
-	mRugby.push_back(pEntity1);
-	pEntity1->SetTeam(2);
+		Player* rugbymen2b = CreateEntity<Player>(35, sf::Color::Cyan);
+		rugbymen2b->SetOriginalPosition(1280-175, (720 / 10) * 2);
+		rugbymen2b->SetRole('t');
+		rugbymen2b->SetTeam(2);
+		mRugby.push_back(rugbymen2b);
 
-	Player* pEntity2 = CreateEntity<Player>(35, sf::Color::Green);
-	pEntity2->SetPosition(400, 400);
-	pEntity2->SetRole('m');
-	mRugby.push_back(pEntity2);
-	pEntity2->SetTeam(2);
+		Player* rugbymen2c = CreateEntity<Player>(35, sf::Color::Blue);
+		rugbymen2c->SetRole('m');
+		rugbymen2c->SetOriginalPosition(1280-300, (720 / 10) * 5);
+		//rugbymen2c->SetHasBall(true);
+		rugbymen2c->SetTeam(2);
+		mRugby.push_back(rugbymen2c);
+
+		Player* rugbymen2d = CreateEntity<Player>(35, sf::Color::Green);
+		rugbymen2d->SetOriginalPosition(1280-175, (720 / 10) * 8);
+		rugbymen2d->SetRole('b');
+		rugbymen2d->SetTeam(2);
+		mRugby.push_back(rugbymen2d);
+
+		Player* rugbymen2e = CreateEntity<Player>(35, sf::Color::Green);
+		rugbymen2e->SetOriginalPosition(1280-50, (720 / 10) * 9);
+		rugbymen2e->SetRole('b');
+		rugbymen2e->SetTeam(2);
+		mRugby.push_back(rugbymen2e);
+	}
 
 	pEntitySelected = nullptr;
+}
+
+void RugbyScene::ResetPositions() {
+	for (Player* player : mRugby) {
+		player->SetPosition(player->GetOriginalPosition().x, player->GetOriginalPosition().y);
+	}
 }
 
 void RugbyScene::OnEvent(const sf::Event& event)
@@ -108,29 +136,51 @@ void RugbyScene::OnUpdate()
 		else if (position.y < 0 + 35) {
 			pEntitySelected->SetPosition(position.x, 35);
 		}
+
 		//TOUCHDOWNS
 		{
 			//VVV faire ca avec la balle plutot que toutes les entity 
-			if (position.x <= 128 + 35 && pEntitySelected->GetTeam() == 2) {
-				pEntitySelected->SetPosition(1280 / 2 - 17.5, 720 / 2);
-				scoreTeam2 += 1;
-			}
-			else if (position.x >= 1280 - 128 - 35 && pEntitySelected->GetTeam() == 1) {
-				pEntitySelected->SetPosition(1280 / 2 - 17.5, 720 / 2);
-				scoreTeam1 += 1;
+
+			if (pEntitySelected->mHasBall) {
+				if (position.x <= 128 + 35 && pEntitySelected->GetTeam() == 2) {
+					ResetPositions();
+					scoreTeam2 += 1;
+
+					//Give ball to team 1
+					for (Player* player : mRugby) {
+						if (player->GetTeam() == 1 && player->GetRole() == 'm') {
+							pEntitySelected->mHasBall = false;
+							player->mHasBall = true;
+						}
+					}
+				}
+				else if (position.x >= 1280 - 128 - 35 && pEntitySelected->GetTeam() == 1) {
+					ResetPositions();
+					scoreTeam1 += 1;
+
+					//Give ball to team 2
+					for (Player* player : mRugby) {
+						if (player->GetTeam() == 2 && player->GetRole() == 'm') {
+							pEntitySelected->mHasBall = false;
+							player->mHasBall = true;
+						}
+					}
+				}
+
 			}
 		}
 
 		position = pEntitySelected->GetPosition();
 
+		//Player collisions
 		switch (pEntitySelected->GetRole()) {
 		case 't':
-			if (position.y >= 360.f-35.f) {
+			if (position.y >= 360-35) {
 				pEntitySelected->SetPosition(position.x, 359-35);
 			}
 			break;
 		case 'b':
-			if (position.y <= 360.f + 35.f) {
+			if (position.y <= 360 + 35) {
 				pEntitySelected->SetPosition(position.x, 361 + 35);
 			}
 			break;

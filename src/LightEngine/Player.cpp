@@ -94,7 +94,7 @@ void Player::OnInitialize() {
 			}
 			{ //ball fall on the ground
 				auto transition = pEnnemyPass->CreateTransition(State::BallOnTheGround);
-				auto condition = transition->AddCondition<PlayerCondition_AllyLoseBall>();
+				auto condition = transition->AddCondition<PlayerCondition_IsBallFree>();
 			}
 	
 		}
@@ -133,7 +133,7 @@ void Player::OnCollision(Entity* other)
 
  void Player::OnUpdate() {
 	 if (mHasBall) {
-		 Debug::DrawCircle(GetPosition().x, GetPosition().y, 10, sf::Color::Yellow);
+		 Debug::DrawCircle(GetPosition().x, GetPosition().y, 10, sf::Color::White);
 	 }
 	 if (mHasBoost) {
 		 if (mBoostTime >= 0) {
@@ -165,7 +165,7 @@ void Player::OnCollision(Entity* other)
 	}
 	 if (selectedTeamate != nullptr) {
 		 SetHasBall(false);
-		 Ball* ball = CreateEntity<Ball>(10, sf::Color::Yellow);
+		 Ball* ball = CreateEntity<Ball>(10, sf::Color::White);
 		 ball->SetPosition(GetPosition().x, GetPosition().y);
 		 ball->GoToPosition(selectedTeamate->GetPosition().x, selectedTeamate->GetPosition().y, 200);
 	 }
@@ -213,6 +213,17 @@ void Player::OnCollision(Entity* other)
 	if (mHasBall) {
 		mHasBoost = true;
 	 }
+ }
+
+ sf::Vector2f Player::GetOriginalPosition()
+ {
+	 return ogPosition;
+ }
+
+ void Player::SetOriginalPosition(float _x, float _y)
+ {
+	 ogPosition = sf::Vector2f(_x, _y);
+	 SetPosition(ogPosition.x, ogPosition.y);
  }
 
  bool Player::DoesEnnemyHasBall() {

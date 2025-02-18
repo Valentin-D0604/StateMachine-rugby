@@ -20,12 +20,7 @@ bool PlayerCondition_LoseBall::OnTest(Player* owner)
 	return false;
 }
 
-bool PlayerCondition_AllyLoseBall::OnTest(Player* owner)
-{
-	return false;
-}
-
-bool PlayerCondition_EnnemyLoseBall::OnTest(Player* owner)
+bool PlayerCondition_IsBallFree::OnTest(Player* owner)
 {
 	return false;
 }
