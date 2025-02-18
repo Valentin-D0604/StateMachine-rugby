@@ -5,7 +5,8 @@
 
 class Player : public Entity
 {
-	bool mHasBall = false;
+
+	bool mReceivePass = false, mIsDoingPass = false;
 	int mTeam;
 	char playerRole;
 	float mTimeBeforeInvic = 0;
@@ -25,6 +26,8 @@ class Player : public Entity
 		Count
 	};
 public:
+	bool mHasBall = false;
+	const char* GetStateName(State state) const;
 	char GetRole();
 	void SetRole(char roleLetter);
 	int GetTeam();
@@ -33,6 +36,7 @@ public:
 	bool DoesEnnemyHasBall();
 	void PassBall();
 	void OnCollision(Entity* other) override;
+	void setReceive(bool receive);
 	virtual void OnUpdate();
 	virtual void OnInitialize();
 	virtual void OnDestroy();

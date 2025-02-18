@@ -13,6 +13,7 @@ void Ball::OnCollision(Entity* other)
 	Player* otherPlayer = dynamic_cast<Player*>(other);
 	std::cout << "\nBallIsColliding";
 	otherPlayer->SetHasBall(true);
+	otherPlayer->setReceive(false);
 	Destroy();
 	time = 0;
 

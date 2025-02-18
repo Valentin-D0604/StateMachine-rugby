@@ -14,14 +14,12 @@ void RugbyScene::OnInitialize()
 	rugbymen->SetTeam(1);
 
 	Player* rugbymen1 = CreateEntity<Player>(35, sf::Color::Cyan);
-	rugbymen1 = CreateEntity<Player>(35, sf::Color::Yellow);
 	rugbymen1->SetPosition(175,125);
-	rugbymen->SetRole('t');
+	rugbymen1->SetRole('t');
 	mRugby.push_back(rugbymen1);
 	rugbymen1->SetTeam(1);
 
 	Player* rugbymen2 = CreateEntity<Player>(35, sf::Color::Cyan);
-	rugbymen2 = CreateEntity<Player>(35, sf::Color::Magenta);
 	rugbymen2->SetRole('m');
 	rugbymen2->SetPosition(300, 325);
 	rugbymen2->SetHasBall(true);
@@ -31,26 +29,14 @@ void RugbyScene::OnInitialize()
 	Player* rugbymen3  = CreateEntity<Player>(35, sf::Color::Cyan);
 	rugbymen3->SetPosition(175, 595);
 	mRugby.push_back(rugbymen3);
-	rugbymen->SetRole('b');
+	rugbymen3->SetRole('b');
 	rugbymen3->SetTeam(1);
 
 	Player* rugbymen4 = CreateEntity<Player>(35, sf::Color::Cyan);
 	rugbymen4->SetPosition(50, 670);
 	mRugby.push_back(rugbymen4);
-	rugbymen->SetRole('b');
+	rugbymen4->SetRole('b');
 	rugbymen4->SetTeam(1);
-
-	Player* pEntity1 = CreateEntity<Player>(35, sf::Color::Green);
-	pEntity1->SetPosition(800, 200);
-	pEntity1->SetRole('T');
-	mRugby.push_back(pEntity1);
-	pEntity1->SetTeam(2);
-
-	Player* pEntity2 = CreateEntity<Player>(35, sf::Color::Green);
-	pEntity2->SetPosition(400, 400);
-	pEntity2->SetRole('m');
-	mRugby.push_back(pEntity2);
-	pEntity2->SetTeam(2);
 
 	pEntitySelected = nullptr;
 }

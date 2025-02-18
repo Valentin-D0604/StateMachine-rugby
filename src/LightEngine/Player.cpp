@@ -12,19 +12,22 @@
 #include "PlayerCondition.h"
 
 /* TODO
-- bool "receive a pass" + "is doing a pass" if a player is targeted for a pass by an ally/ an ally or ennemly is doing a pass ? maybe allow another state
+- ReceiveBallState
 */
 
 void Player::OnInitialize() {
 	mpStateMachine = new StateMachine<Player>(this, State::Count);
 	SetRigidBody(true);
-
 	//PlayerHasBall
 	 {
 		Action<Player>* pHasBall = mpStateMachine->CreateAction<PlayerAction_HasBall>(State::HasBall);
 		{//ball on the ground
 			auto transition = pHasBall->CreateTransition(State::BallOnTheGround);
 			auto condition = transition->AddCondition<PlayerCondition_LoseBall>();
+		}
+		{//Pass to ally
+			auto transition = pHasBall->CreateTransition(State::AllyHasBall);
+			auto condition = transition->AddCondition<PlayerCondition_AllyDoingApass>();
 		}
 	 }
 	//EnnemyHasBall
@@ -33,6 +36,10 @@ void Player::OnInitialize() {
 		{//ball on the ground
 			auto transition = pEnnemyHasBall->CreateTransition(State::BallOnTheGround);
 			auto condition = transition->AddCondition<PlayerCondition_IsBallFree>();
+		}
+		{//Ennemy doing a pass
+			auto transition = pEnnemyHasBall->CreateTransition(State::EnnemyDoingPass);
+			auto condition = transition->AddCondition<PlayerCondition_EnnemyDoingApass>();
 		}
 	}
 	//AllyHasBall
@@ -45,6 +52,10 @@ void Player::OnInitialize() {
 		{//ally give you the ball
 			auto transition = pAllyHasBall->CreateTransition(State::HasBall);
 			auto condition = transition->AddCondition<PlayerCondition_GetBall>();
+		}
+		{//ally give you the ball
+			auto transition = pAllyHasBall->CreateTransition(State::AllyDoingPass);
+			auto condition = transition->AddCondition<PlayerCondition_AllyDoingApass>();
 		}
 	}
 	//BallOnTheGround
@@ -94,12 +105,12 @@ void Player::OnInitialize() {
 			}
 			{ //ball fall on the ground
 				auto transition = pEnnemyPass->CreateTransition(State::BallOnTheGround);
-				auto condition = transition->AddCondition<PlayerCondition_AllyLoseBall>();
+				auto condition = transition->AddCondition<PlayerCondition_IsBallFree>();
 			}
 	
 		}
 	}
-
+	if (mHasBall) { mpStateMachine->SetState(State::HasBall); }
 }
 void Player::OnCollision(Entity* other)
 {
@@ -130,10 +141,24 @@ void Player::OnCollision(Entity* other)
 	
 }
 
+const char* Player::GetStateName(State state) const
+{
+	switch (state)
+	{
+	case HasBall: return "HasBamm";
+	case AllyHasBall: return "AllyHasBall";
+	case EnnemyHasBall: return "EnnemyHasBall";
+	case BallOnTheGround: return "BallOnTheGround";
+	case AllyDoingPass: return "AllyDoingPass";
+	case EnnemyDoingPass: return "EnnemyDoingPass";
+	default: return "Unknown";
+	}
+}
 
  void Player::OnUpdate() {
+	 const char* stateName = GetStateName((Player::State)mpStateMachine->GetCurrentState());
 	 if (mHasBall) {
-		 Debug::DrawCircle(GetPosition().x, GetPosition().y, 10, sf::Color::Yellow);
+		 Debug::DrawCircle(GetPosition().x, GetPosition().y, 10, sf::Color::White);
 	 }
 	 if (mHasBoost) {
 		 if (mBoostTime >= 0) {
@@ -144,7 +169,14 @@ void Player::OnCollision(Entity* other)
 			 mHasBoost = false;
 		 }
 	 }
-
+	 if (mIsDoingPass) {
+		 int PassTime=0;
+		 if (PassTime >= 2) {
+			 mIsDoingPass = false;
+		 }
+		 else { PassTime += GetDeltaTime(); }
+	 }
+	 mpStateMachine->Update();
  }
 
  void Player::PassBall() {
@@ -155,7 +187,8 @@ void Player::OnCollision(Entity* other)
 		 if (!mHasBall) return;
 		 if (mHasBoost) return;
 		 if (!Teamate[i]->IsTag(mTag)) continue;
-		 if (Teamate[i]->GetPosition().x >= GetPosition().x ) continue;
+		 if (Teamate[i]->GetTeam() == 1) { if (Teamate[i]->GetPosition().x >= GetPosition().x) continue; }
+		 if (Teamate[i]->GetTeam() == 2) { if (Teamate[i]->GetPosition().x <= GetPosition().x) continue; }
 		 if (selectedTeamate == nullptr) {
 			 selectedTeamate = Teamate[i]; 
 		 }
@@ -164,8 +197,10 @@ void Player::OnCollision(Entity* other)
 			}
 	}
 	 if (selectedTeamate != nullptr) {
+		 mIsDoingPass = true;
+		 selectedTeamate->setReceive(true);
 		 SetHasBall(false);
-		 Ball* ball = CreateEntity<Ball>(10, sf::Color::Yellow);
+		 Ball* ball = CreateEntity<Ball>(10, sf::Color::White);
 		 ball->SetPosition(GetPosition().x, GetPosition().y);
 		 ball->GoToPosition(selectedTeamate->GetPosition().x, selectedTeamate->GetPosition().y, 200);
 	 }
@@ -195,7 +230,7 @@ void Player::OnCollision(Entity* other)
  }
 
  int Player::GetTeam() {
-	 return mTeam;
+	 return mTag;
  }
 
  void Player::SetTeam(int team) {
@@ -217,4 +252,8 @@ void Player::OnCollision(Entity* other)
 
  bool Player::DoesEnnemyHasBall() {
 	 return mHasBall;
+ }
+
+ void Player::setReceive(bool receive) {
+	 mReceivePass = receive;
  }
