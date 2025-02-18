@@ -42,6 +42,7 @@ public:
 	virtual void OnUpdate();
 	virtual void OnInitialize();
 	virtual void OnDestroy();
+	void InitState();
 
 protected :
 	friend class PlayerCondition_GetBall;

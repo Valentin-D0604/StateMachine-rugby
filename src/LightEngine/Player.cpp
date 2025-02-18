@@ -13,6 +13,7 @@
 
 /* TODO
 - ReceiveBallState
+- Need to fix player being Holder while doing a pass
 */
 
 void Player::OnInitialize() {
@@ -110,6 +111,8 @@ void Player::OnInitialize() {
 	
 		}
 	}
+}
+void Player::InitState() {
 	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
 	Player* holder = scene->GetBall()->GetHolder();
 	if (holder && holder == this) {
@@ -120,7 +123,7 @@ void Player::OnInitialize() {
 		RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
 		std::vector<Player*> Teamate = scene->GetRugbyMen();
 
-		for (int i = 0 ; i < scene->GetRugbyMen().size();i++) 
+		for (int i = 0; i < scene->GetRugbyMen().size(); i++)
 		{
 			if (scene->GetBall()->GetHolder() == Teamate[i])
 			{
@@ -130,6 +133,7 @@ void Player::OnInitialize() {
 		}
 	}
 }
+
 void Player::OnCollision(Entity* other)
 {
 	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
@@ -138,7 +142,7 @@ void Player::OnCollision(Entity* other)
 			return;
 		}
 		if (!mHasBoost) {
-			if (!other->IsTag(mTag)&& !other->IsTag(scene->Ballon)) {
+			if (!other->IsTag(mTag) && !other->IsTag(scene->Ballon)) {
 				Player* otherPlayer = dynamic_cast<Player*>(other);
 				if (otherPlayer) {
 					if (scene->GetBall()->GetHolder() != this && scene->GetBall()->GetHolder() == otherPlayer) {
@@ -195,6 +199,7 @@ const char* Player::GetStateName(State state) const
 		 }
 		 else { PassTime += GetDeltaTime(); }
 	 }
+	 InitState();
 	 mpStateMachine->Update();
  }
 
@@ -218,9 +223,8 @@ const char* Player::GetStateName(State state) const
 	 if (selectedTeamate != nullptr) {
 		 mIsDoingPass = true;
 		 selectedTeamate->setReceive(true);
-		 SetHasBall(false);
 		 Ball* ball = scene->GetBall();
-		 ball->SetPosition(GetPosition().x, GetPosition().y);
+		 ball->ShootBall();
 		 ball->GoToPosition(selectedTeamate->GetPosition().x, selectedTeamate->GetPosition().y, 200);
 	 }
  }

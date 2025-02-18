@@ -5,23 +5,25 @@
 
 void Ball::OnCollision(Entity* other)
 {
-	if (time <= 0.2f) {
-		time += GetDeltaTime();
-		return;
-	}
-	
-	Player* otherPlayer = dynamic_cast<Player*>(other);
-	//otherPlayer->SetHasBall(true);
-	if (otherPlayer) {
-		otherPlayer->setReceive(false);
-	}
-	time = 0;
+	if (!other->IsTag(Holder->mTag)) {
+		if (time <= 0.2f) {
+			time += GetDeltaTime();
+			return;
+		}
 
+		Player* otherPlayer = dynamic_cast<Player*>(other);
+		//otherPlayer->SetHasBall(true);
+		if (otherPlayer) {
+			otherPlayer->setReceive(false);
+		}
+		time = 0;
+	}
 }
 
 void Ball::SetHolder(Player* player)
 {
 	Holder = player;
+	Shooting = false;
 }
 
 void Ball::OnUpdate() {
@@ -34,7 +36,9 @@ void Ball::OnUpdate() {
 		}
 		SetPosition(Holder->GetPosition().x, Holder->GetPosition().y);
 	}*/
-	SetPosition(Holder->GetPosition().x, Holder->GetPosition().y);
+	if (Shooting == false) {
+		SetPosition(Holder->GetPosition().x, Holder->GetPosition().y);
+	}
 }
 
 void Ball::OnInitialize() {
@@ -56,4 +60,8 @@ Player* Ball::GetHolder() {
 		return Holder;
 	}
 	return 0;
+}
+
+void Ball::ShootBall() {
+	Shooting = true;
 }

@@ -15,12 +15,14 @@ void RugbyScene::OnInitialize()
 		rugbymen->SetOriginalPosition(50, 720 / 10);
 		rugbymen->SetRole('t');
 		rugbymen->SetTeam(1);
+		rugbymen->InitState();
 		mRugby.push_back(rugbymen);
 
 		Player* rugbymen1 = CreateEntity<Player>(35, sf::Color(250, 210, 20));
 		rugbymen1->SetOriginalPosition(175, (720 / 10) * 2);
 		rugbymen1->SetRole('t');
 		rugbymen1->SetTeam(1);
+		rugbymen1->InitState();
 		mRugby.push_back(rugbymen1);
 
 		Player* rugbymen2 = CreateEntity<Player>(35, sf::Color(250,20,20));
@@ -28,19 +30,23 @@ void RugbyScene::OnInitialize()
 		rugbymen2->SetOriginalPosition(300, (720 / 10) * 5);
 		rugbymen2->SetHasBall(true);
 		rugbymen2->SetTeam(1);
+		rugbymen2->InitState();
 		mRugby.push_back(rugbymen2);
 
 		Player* rugbymen3 = CreateEntity<Player>(35, sf::Color(230, 70, 20));
 		rugbymen3->SetOriginalPosition(175, (720 / 10) * 8);
 		rugbymen3->SetRole('b');
 		rugbymen3->SetTeam(1);
+		rugbymen3->InitState();
 		mRugby.push_back(rugbymen3);
 
 		Player* rugbymen4 = CreateEntity<Player>(35, sf::Color(230, 70,20));
 		rugbymen4->SetOriginalPosition(50, (720 / 10) * 9);
 		rugbymen4->SetRole('b');
 		rugbymen4->SetTeam(1);
+		rugbymen4->InitState();
 		mRugby.push_back(rugbymen4);
+
 	}
 	//Team 2 - BLUE
 	{
@@ -48,30 +54,35 @@ void RugbyScene::OnInitialize()
 		rugbymen2a->SetOriginalPosition(1280-50, 720 / 10);
 		rugbymen2a->SetRole('t');
 		rugbymen2a->SetTeam(2);
+		rugbymen2a->InitState();
 		mRugby.push_back(rugbymen2a);
 
 		Player* rugbymen2b = CreateEntity<Player>(35, sf::Color(100, 50, 240));
 		rugbymen2b->SetOriginalPosition(1280-175, (720 / 10) * 2);
 		rugbymen2b->SetRole('t');
 		rugbymen2b->SetTeam(2);
+		rugbymen2b->InitState();
 		mRugby.push_back(rugbymen2b);
 
 		Player* rugbymen2c = CreateEntity<Player>(35, sf::Color(20,70,255));
 		rugbymen2c->SetRole('m');
 		rugbymen2c->SetOriginalPosition(1280-300, (720 / 10) * 5);
 		rugbymen2c->SetTeam(2);
+		rugbymen2c->InitState();
 		mRugby.push_back(rugbymen2c);
 
 		Player* rugbymen2d = CreateEntity<Player>(35, sf::Color(0,255,200));
 		rugbymen2d->SetOriginalPosition(1280-175, (720 / 10) * 8);
 		rugbymen2d->SetRole('b');
 		rugbymen2d->SetTeam(2);
+		rugbymen2d->InitState();
 		mRugby.push_back(rugbymen2d);
 
 		Player* rugbymen2e = CreateEntity<Player>(35, sf::Color(0, 255, 200));
 		rugbymen2e->SetOriginalPosition(1280-50, (720 / 10) * 9);
 		rugbymen2e->SetRole('b');
 		rugbymen2e->SetTeam(2);
+		rugbymen2e->InitState();
 		mRugby.push_back(rugbymen2e);
 
 	}

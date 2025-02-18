@@ -7,7 +7,7 @@ void PlayerAction_HasBall::OnStart(Player* player) {
 }
 
 void PlayerAction_HasBall::OnUpdate(Player* player) {
-	player->GoToDirection(player->GetPosition().x+10, player->GetPosition().y, 500);
+	player->GoToDirection(player->GetPosition().x+10, player->GetPosition().y, 100);
 }
 
 void PlayerAction_HasBall::OnEnd(Player* player) {
