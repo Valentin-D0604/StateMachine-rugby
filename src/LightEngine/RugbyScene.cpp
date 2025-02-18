@@ -6,6 +6,7 @@
 void RugbyScene::OnInitialize()
 {
 
+
 	Player* rugbymen = CreateEntity<Player>(35, sf::Color::Cyan);
 	rugbymen->SetPosition(50, 50);
 	rugbymen->SetRole('t');
@@ -13,15 +14,17 @@ void RugbyScene::OnInitialize()
 	rugbymen->SetTeam(1);
 
 	Player* rugbymen1 = CreateEntity<Player>(35, sf::Color::Cyan);
+	rugbymen1 = CreateEntity<Player>(35, sf::Color::Yellow);
 	rugbymen1->SetPosition(175,125);
 	rugbymen->SetRole('t');
 	mRugby.push_back(rugbymen1);
 	rugbymen1->SetTeam(1);
 
 	Player* rugbymen2 = CreateEntity<Player>(35, sf::Color::Cyan);
+	rugbymen2 = CreateEntity<Player>(35, sf::Color::Magenta);
+	rugbymen2->SetRole('m');
 	rugbymen2->SetPosition(300, 325);
 	rugbymen2->SetHasBall(true);
-	rugbymen->SetRole('m');
 	mRugby.push_back(rugbymen2);
 	rugbymen2->SetTeam(1);
 
@@ -37,13 +40,13 @@ void RugbyScene::OnInitialize()
 	rugbymen->SetRole('b');
 	rugbymen4->SetTeam(1);
 
-	Player* pEntity1 = CreateEntity<Player>(35, sf::Color::Magenta);
-	pEntity1->SetPosition(800, 800);
-	pEntity1->SetRole('m');
+	Player* pEntity1 = CreateEntity<Player>(35, sf::Color::Green);
+	pEntity1->SetPosition(800, 200);
+	pEntity1->SetRole('T');
 	mRugby.push_back(pEntity1);
 	pEntity1->SetTeam(2);
 
-	Player* pEntity2 = CreateEntity<Player>(50, sf::Color::Magenta);
+	Player* pEntity2 = CreateEntity<Player>(35, sf::Color::Green);
 	pEntity2->SetPosition(400, 400);
 	pEntity2->SetRole('m');
 	mRugby.push_back(pEntity2);
@@ -85,9 +88,11 @@ void RugbyScene::OnUpdate()
 {	
 	//Touchdown lines
 	for (int i = 0; i < 5; i++) {
+		//collision rectangles
+		/*
 		Debug::DrawRectangle(0+i, 0+i, 1280-2*i, 360-2*i, sf::Color::Red);
 		Debug::DrawRectangle(0 + i, 360 + i, 1280 - 2 * i, 360 - 2 * i, sf::Color::Red);
-		Debug::DrawRectangle(0 + i, 360 / 3 + i, 1280 - 2 * i, 360 + 360/3 - 2 * i, sf::Color::Yellow);
+		Debug::DrawRectangle(0 + i, 360 / 3 + i, 1280 - 2 * i, 360 + 360/3 - 2 * i, sf::Color::Yellow);*/
 
 		Debug::DrawLine(126+i, 0, 126+i, 720, sf::Color::White);
 
@@ -97,21 +102,21 @@ void RugbyScene::OnUpdate()
 	if (pEntitySelected != nullptr)
 	{
 		sf::Vector2f position = pEntitySelected->GetPosition();
-		if (position.y > 720 - 35 - 17.5) {
-			pEntitySelected->SetPosition(position.x, 720 - 35 - 17.5);
+		if (position.y > 720 - 35) {
+			pEntitySelected->SetPosition(position.x, 720 - 35);
 		}
-		else if (position.y < 0 + 35 + 17.5) {
-			pEntitySelected->SetPosition(position.x, 35 + 17.5);
+		else if (position.y < 0 + 35) {
+			pEntitySelected->SetPosition(position.x, 35);
 		}
 		//TOUCHDOWNS
 		{
-			//VVV faire �a avec la balle plut�t que toutes les entity 
-			if (position.x <= 128 + 35 + 17.5) {
-				pEntitySelected->SetPosition(1280 / 2 - 17.5, 720 / 2 - 17.5);
+			//VVV faire ca avec la balle plutot que toutes les entity 
+			if (position.x <= 128 + 35 && pEntitySelected->GetTeam() == 2) {
+				pEntitySelected->SetPosition(1280 / 2 - 17.5, 720 / 2);
 				scoreTeam2 += 1;
 			}
-			else if (position.x >= 1280 - 128 - 35 - 17.5) {
-				pEntitySelected->SetPosition(1280 / 2 - 17.5, 720 / 2 - 17.5);
+			else if (position.x >= 1280 - 128 - 35 && pEntitySelected->GetTeam() == 1) {
+				pEntitySelected->SetPosition(1280 / 2 - 17.5, 720 / 2);
 				scoreTeam1 += 1;
 			}
 		}
@@ -120,21 +125,21 @@ void RugbyScene::OnUpdate()
 
 		switch (pEntitySelected->GetRole()) {
 		case 't':
-			if (position.y >= 360.f-35.f-17.5) {
-				pEntitySelected->SetPosition(position.x, 359-35-17.5);
+			if (position.y >= 360.f-35.f) {
+				pEntitySelected->SetPosition(position.x, 359-35);
 			}
 			break;
 		case 'b':
-			if (position.y <= 360.f + 35.f + 17.5) {
-				pEntitySelected->SetPosition(position.x, 361 + 35 + 17.5);
+			if (position.y <= 360.f + 35.f) {
+				pEntitySelected->SetPosition(position.x, 361 + 35);
 			}
 			break;
 		case 'm':
-			if (position.y <= 360 / 3 + 35 + 17.5) {
-				pEntitySelected->SetPosition(position.x, 360 / 3 + 1 + 35 + 17.5);
+			if (position.y <= 360 / 3 + 35) {
+				pEntitySelected->SetPosition(position.x, 360 / 3 + 1 + 35);
 			}
-			else if (position.y >= 360 + 2 * (360 / 3) - 35 - 17.5) {
-				pEntitySelected->SetPosition(position.x,359 + 2*(360 / 3) - 35 - 17.5);
+			else if (position.y >= 360 + 2 * (360 / 3) - 35) {
+				pEntitySelected->SetPosition(position.x,359 + 2*(360 / 3) - 35);
 			}
 		}
 
