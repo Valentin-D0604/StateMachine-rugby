@@ -12,8 +12,7 @@
 #include "PlayerCondition.h"
 
 /* TODO
-- ReceiveBallState
-- Need to fix player being Holder while doing a pass
+- Player need to be selected and moved one time to be able to act
 */
 
 void Player::OnInitialize() {
@@ -113,7 +112,7 @@ void Player::OnInitialize() {
 	}
 }
 void Player::InitState() {
-	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
+	/*RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
 	Player* holder = scene->GetBall()->GetHolder();
 	if (holder && holder == this) {
 		mpStateMachine->SetState(State::HasBall);
@@ -131,6 +130,23 @@ void Player::InitState() {
 				else { mpStateMachine->SetState(State::EnnemyHasBall); }
 			}
 		}
+	}*/
+	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
+	Player* holder = scene->GetBall()->GetHolder();
+	if (holder == this && mpStateMachine->GetCurrentState() != State::HasBall) {
+		std::cout << "Player now has the ball" << std::endl;
+		mpStateMachine->SetState(State::HasBall);
+	}
+	else if (holder && holder != this) {
+		if (holder->IsTag(mTag)) {
+			mpStateMachine->SetState(State::AllyHasBall);
+		}
+		else {
+			mpStateMachine->SetState(State::EnnemyHasBall);
+		}
+	}
+	else if (!holder) {
+		mpStateMachine->SetState(State::BallOnTheGround);
 	}
 }
 
@@ -145,10 +161,12 @@ void Player::OnCollision(Entity* other)
 			if (!other->IsTag(mTag) && !other->IsTag(scene->Ballon)) {
 				Player* otherPlayer = dynamic_cast<Player*>(other);
 				if (otherPlayer) {
-					if (scene->GetBall()->GetHolder() != this && scene->GetBall()->GetHolder() == otherPlayer) {
-						SetHasBall(true);
-						otherPlayer->SetHasBall(false); // Assurer le transfert de la balle
-						std::cout << "GetBall" << std::endl;
+					if (scene->GetBall()->GetHolder() == otherPlayer && !otherPlayer->mIsDoingPass) {
+						if (mTimeBeforeInvic <= 0) { 
+							SetHasBall(true);
+							otherPlayer->SetHasBall(false);
+							mTimeBeforeInvic = 1.5f;
+						}
 					}
 					else if (scene->GetBall()->GetHolder() == this) {
 						SetHasBall(false);
@@ -186,7 +204,7 @@ const char* Player::GetStateName(State state) const
 	 if (mHasBoost) {
 		 if (mBoostTime >= 0) {
 			 mBoostTime -= GetDeltaTime();
-			 SetSpeed(150);
+			 SetSpeed(400);
 		 }
 		 else if (mBoostTime < 0) {
 			 mHasBoost = false;
@@ -195,7 +213,7 @@ const char* Player::GetStateName(State state) const
 	 if (mIsDoingPass) {
 		 int PassTime=0;
 		 if (PassTime >= 2) {
-			 mIsDoingPass = false;
+			// mIsDoingPass = false;
 		 }
 		 else { PassTime += GetDeltaTime(); }
 	 }
@@ -224,6 +242,8 @@ const char* Player::GetStateName(State state) const
 		 mIsDoingPass = true;
 		 selectedTeamate->setReceive(true);
 		 Ball* ball = scene->GetBall();
+		 ball->SetHolder(nullptr);
+		 ball->SetOldHolder(this);
 		 ball->ShootBall();
 		 ball->GoToPosition(selectedTeamate->GetPosition().x, selectedTeamate->GetPosition().y, 200);
 	 }

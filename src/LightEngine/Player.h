@@ -55,5 +55,6 @@ protected :
 
 	friend class PlayerCondition_EnnemyDoingApass;
 	friend class Ball;
+	friend class PlayerAction_receiveBall;
 };
 

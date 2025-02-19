@@ -155,40 +155,49 @@ void RugbyScene::OnUpdate()
 
 	if (pEntitySelected != nullptr)
 	{
-		sf::Vector2f position = pEntitySelected->GetPosition();
-
-		//TOUCHDOWNS
-			if (GetBall()->GetHolder() == pEntitySelected) {
-				if (position.x <= 128 + 35 && pEntitySelected->GetTeam() == Tag::Team2) {
-					ResetPositions();
-					scoreTeam2 += 1;
-
-					//Give ball to lead team 1
-					for (Player* player : mRugby) {
-						if (player->GetTeam() == Tag::Team1 && player->GetRole() == 'm') {
-							//pEntitySelected->mHasBall = false;
-							//player->mHasBall = true;
-						}
-					}
-				}
-				else if (position.x >= 1280 - 128 - 35 && pEntitySelected->GetTeam() == Tag::Team1) {
-					ResetPositions();
-					scoreTeam1 += 1;
-
-					//Give ball to lead team 2
-					for (Player* player : mRugby) {
-						if (player->GetTeam() == Tag::Team2 && player->GetRole() == 'm') {
-							//pEntitySelected->mHasBall = false;
-							//player->mHasBall = true;
-						}
-					}
-				}
-
-			}
+			sf::Vector2f position = pEntitySelected->GetPosition();
 
 		//Debug::DrawCircle(position.x, position.y, 10, sf::Color::Blue);
 	}
+	Debug::DrawText(0, 0, "Score RED : " + std::to_string(scoreTeam1) + " | Score BLUE : "
+		+ std::to_string(scoreTeam2), sf::Color::White);
+	//TOUCHDOWNS
 
+	for (Player* player : mRugby)
+	{
+		sf::Vector2f position = player->GetPosition();
+
+		// Gestion de la zone de but (touchdown)
+		if (GetBall()->GetHolder() == player)
+		{
+			if (position.x <= 128 + 35 && player->GetTeam() == Tag::Team2)
+			{
+				ResetPositions();
+				scoreTeam2 += 1;
+				//Give ball to lead team 1
+				for (Player* player : mRugby) {
+					if (player->GetTeam() == Tag::Team1 && player->GetRole() == 'm') {
+						//pEntitySelected->mHasBall = false;
+						player->SetHasBall(true);
+					}
+				}
+			}
+			else if (position.x >= 1280 - 128 - 35 && player->GetTeam() == Tag::Team1)
+			{
+				ResetPositions();
+				scoreTeam1 += 1;
+				//Give ball to lead team 2
+				for (Player* player : mRugby) {
+					if (player->GetTeam() == Tag::Team2 && player->GetRole() == 'm') {
+						//pEntitySelected->mHasBall = false;
+						player->SetHasBall(true);
+					}
+				}
+			}
+		}
+
+		// Gestion des limites du terrain
+	}
 	//All players movement limits
 	for (Player* player : mRugby) {
 		sf::Vector2f position = player->GetPosition();

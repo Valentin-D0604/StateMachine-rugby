@@ -1,94 +1,136 @@
 #include "PlayerAction.h"
+#include "RugbyScene.h"
+#include "Ball.h"
 #include <iostream>
 
 //---------------------------------------------------------------------
 void PlayerAction_HasBall::OnStart(Player* player) {
-	std::cout << "\nStating PlayerAction_HasBall";
+//	std::cout << "\nStating PlayerAction_HasBall";
 }
 
 void PlayerAction_HasBall::OnUpdate(Player* player) {
-	player->GoToDirection(player->GetPosition().x+10, player->GetPosition().y, 100);
+	RugbyScene* scene = dynamic_cast<RugbyScene*>(player->GetScene());
+	if (player->GetTeam() == scene->Team1) {
+		player->GoToDirection(player->GetPosition().x + 10, player->GetPosition().y, 100);
+	}
+	else if (player->GetTeam() == scene->Team2) {
+		player->GoToDirection(player->GetPosition().x - 10, player->GetPosition().y, 100);
+	}
+
+	// need to do the pass
 }
 
 void PlayerAction_HasBall::OnEnd(Player* player) {
-	std::cout << "\nEnding PlayerAction_HasBall";
+	//std::cout << "\nEnding PlayerAction_HasBall";
 }
 //---------------------------------------------------------------------
 void PlayerAction_EnnemyHasBall::OnStart(Player* player) {
-	std::cout << "\nStating PlayerAction_EnnemyHasBall";
+	//std::cout << "\nStating PlayerAction_EnnemyHasBall";
 }
 
 void PlayerAction_EnnemyHasBall::OnUpdate(Player* player) {
-
+	RugbyScene* scene = dynamic_cast<RugbyScene*>(player->GetScene());
+	std::vector<Player*> Teamate = scene->GetRugbyMen();
+	Ball* ball = scene->GetBall();
+	//for (int i = 0; i < scene->GetRugbyMen().size(); i++) {
+	//	if (Teamate[i]->IsTag(player->GetTeam())) return; 
+		//if (ball->GetHolder() != Teamate[i]) return;
+		player->GoToPosition(ball->GetHolder()->GetPosition().x, ball->GetHolder()->GetPosition().y);
+	//}
 }
 
 void PlayerAction_EnnemyHasBall::OnEnd(Player* player) {
-	std::cout << "\nEnding PlayerAction_EnnemyHasBall";
+	//std::cout << "\nEnding PlayerAction_EnnemyHasBall";
 }
 //---------------------------------------------------------------------
 void PlayerAction_AllyHasBall::OnStart(Player* player) {
-	std::cout << "\nStating PlayerAction_AllyHasBall";
+	//std::cout << "\nStating PlayerAction_AllyHasBall";
 }
 
 void PlayerAction_AllyHasBall::OnUpdate(Player* player) {
-
+	RugbyScene* scene = dynamic_cast<RugbyScene*>(player->GetScene());
+	std::vector<Player*> Teamate = scene->GetRugbyMen();
+	Ball* ball = scene->GetBall();
+	if (player->GetTeam() == scene->Team1) {
+		player->GoToPosition(ball->GetHolder()->GetPosition().x - 50, player->GetPosition().y);
+	}
+	else if (player->GetTeam() == scene->Team2) {
+		player->GoToPosition(ball->GetHolder()->GetPosition().x + 50, player->GetPosition().y);
+	}
 }
 
 void PlayerAction_AllyHasBall::OnEnd(Player* player) {
-	std::cout << "\nEnding PlayerAction_AllyHasBall";
+	//std::cout << "\nEnding PlayerAction_AllyHasBall";
 }
 //---------------------------------------------------------------------
 void PlayerAction_BallOnTheGround::OnStart(Player* player){
-	std::cout << "\nStating PlayerAction_BallOnTheGround";
+	//std::cout << "\nStating PlayerAction_BallOnTheGround";
 }
 
 void PlayerAction_BallOnTheGround::OnUpdate(Player* player){
-
+	RugbyScene* scene = dynamic_cast<RugbyScene*>(player->GetScene());
+	std::vector<Player*> Teamate = scene->GetRugbyMen();
+	Ball* ball = scene->GetBall();
+	player->GoToPosition(ball->GetPosition().x, ball->GetPosition().y);
 }
 
 void PlayerAction_BallOnTheGround::OnEnd(Player* player){
-	std::cout << "\nEnding PlayerAction_BallOnTheGround";
+	//std::cout << "\nEnding PlayerAction_BallOnTheGround";
 }
 //---------------------------------------------------------------------
 void PlayerAction_receiveBall::OnStart(Player* player)
 {
-	std::cout << "\nStating PlayerAction_receiveBall";
+//	std::cout << "\nStating PlayerAction_receiveBall";
 }
 
 void PlayerAction_receiveBall::OnUpdate(Player* player)
 {
+	RugbyScene* scene = dynamic_cast<RugbyScene*>(player->GetScene());
+	std::vector<Player*> Teamate = scene->GetRugbyMen();
+	Ball* ball = scene->GetBall();
+	if (player->mReceivePass){
+		player->GoToPosition(ball->GetPosition().x, ball->GetPosition().y,50);
+	}
 }
 
 void PlayerAction_receiveBall::OnEnd(Player* player)
 {
-	std::cout << "\nEnding PlayerAction_receiveBall";
+	//std::cout << "\nEnding PlayerAction_receiveBall";
 }
 //---------------------------------------------------------------------
 void PlayerAction_AllyDoingApass::OnStart(Player* player)
 {
-	std::cout << "\nStating PlayerAction_AllyDoingApass";
+	//std::cout << "\nStating PlayerAction_AllyDoingApass";
 }
 
 void PlayerAction_AllyDoingApass::OnUpdate(Player* player)
 {
+	RugbyScene* scene = dynamic_cast<RugbyScene*>(player->GetScene());
+	std::vector<Player*> Teamate = scene->GetRugbyMen();
+	Ball* ball = scene->GetBall();
+	player->GoToPosition(ball->GetPosition().x, ball->GetPosition().y, 100);
 }
 
 void PlayerAction_AllyDoingApass::OnEnd(Player* player)
 {
-	std::cout << "\nEnding PlayerAction_receiveBall";
+	//std::cout << "\nEnding PlayerAction_receiveBall";
 }
 //---------------------------------------------------------------------
 void PlayerAction_EnnemyDoingApass::OnStart(Player* player)
 {
-	std::cout << "\nStating PlayerAction_EnnemyDoingApass";
+	//std::cout << "\nStating PlayerAction_EnnemyDoingApass";
 }
 
 void PlayerAction_EnnemyDoingApass::OnUpdate(Player* player)
 {
+	RugbyScene* scene = dynamic_cast<RugbyScene*>(player->GetScene());
+	std::vector<Player*> Teamate = scene->GetRugbyMen();
+	Ball* ball = scene->GetBall();
+	player->GoToPosition(ball->GetPosition().x, ball->GetPosition().y, 100);
 }
 
 void PlayerAction_EnnemyDoingApass::OnEnd(Player* player)
 {
-	std::cout << "\nEnding PlayerAction_receiveBall";
+	//std::cout << "\nEnding PlayerAction_receiveBall";
 }
 //---------------------------------------------------------------------

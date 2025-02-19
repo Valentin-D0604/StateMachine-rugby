@@ -47,7 +47,8 @@ bool PlayerCondition_IsBallFree::OnTest(Player* owner)
 	RugbyScene* scene = dynamic_cast<RugbyScene*>(owner->GetScene());
 	std::vector<Player*> Teamate = scene->GetRugbyMen();
 	for (int i = 0; i < scene->GetRugbyMen().size();i++) {
-		if (scene->GetBall()->GetHolder() == Teamate[i]) return false;
+		if (scene->GetBall()->GetHolder() == Teamate[i]) continue;
+		return false;
 	}
 	return true;
 }

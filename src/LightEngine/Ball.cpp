@@ -5,7 +5,7 @@
 
 void Ball::OnCollision(Entity* other)
 {
-	if (!other->IsTag(Holder->mTag)) {
+	//if (!other->IsTag(Holder->mTag)) {
 		if (time <= 0.2f) {
 			time += GetDeltaTime();
 			return;
@@ -13,31 +13,27 @@ void Ball::OnCollision(Entity* other)
 
 		Player* otherPlayer = dynamic_cast<Player*>(other);
 		//otherPlayer->SetHasBall(true);
-		if (otherPlayer) {
-			otherPlayer->setReceive(false);
+		if (otherPlayer && otherPlayer != OldHolder) {
+				SetHolder(otherPlayer);
+				otherPlayer->setReceive(false);
+				Holder->mIsDoingPass = false;
+			
 		}
 		time = 0;
-	}
-}
-
-void Ball::SetHolder(Player* player)
-{
-	Holder = player;
-	Shooting = false;
+//	}
 }
 
 void Ball::OnUpdate() {
 	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
 	std::vector<Player*> Teamate = scene->GetRugbyMen();
-/*	for (int i = 0; i < scene->GetRugbyMen().size(); i++) {
-		if (!Teamate[i]->IsColliding(this)) continue;
-		if (Holder != Teamate[i]) {
-			Holder = Teamate[i];
-		}
-		SetPosition(Holder->GetPosition().x, Holder->GetPosition().y);
-	}*/
 	if (Shooting == false) {
+
+	if(Holder != nullptr) {
 		SetPosition(Holder->GetPosition().x, Holder->GetPosition().y);
+	}
+	else if (Holder == nullptr) {
+		SetPosition(GetPosition().x, GetPosition().y);
+	}
 	}
 }
 
@@ -45,6 +41,12 @@ void Ball::OnInitialize() {
 	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
 	//Holder = scene->GetRugbyMen()[2];
 	SetTag(scene->Ballon);
+}
+
+void Ball::SetHolder(Player* player)
+{
+	Holder = player;
+	Shooting = false;
 }
 
 void Ball::OnDestroy() {
@@ -64,4 +66,8 @@ Player* Ball::GetHolder() {
 
 void Ball::ShootBall() {
 	Shooting = true;
+}
+
+void Ball::SetOldHolder(Player* player) {
+	OldHolder = player;
 }
