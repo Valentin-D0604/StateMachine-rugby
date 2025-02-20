@@ -12,7 +12,7 @@
 #include "PlayerCondition.h"
 
 /* TODO
-- Player need to be selected and moved one time to be able to act
+- FIX -> Player need to be selected and moved one time to be able to act
 */
 
 void Player::OnInitialize() {
@@ -30,6 +30,7 @@ void Player::OnInitialize() {
 			auto condition = transition->AddCondition<PlayerCondition_AllyDoingApass>();
 		}
 	 }
+
 	//EnnemyHasBall
 	{
 		Action<Player>* pEnnemyHasBall = mpStateMachine->CreateAction<PlayerAction_EnnemyHasBall>(State::EnnemyHasBall);
@@ -42,6 +43,7 @@ void Player::OnInitialize() {
 			auto condition = transition->AddCondition<PlayerCondition_EnnemyDoingApass>();
 		}
 	}
+
 	//AllyHasBall
 	{
 		Action<Player>* pAllyHasBall = mpStateMachine->CreateAction<PlayerAction_AllyHasBall>(State::AllyHasBall);
@@ -58,6 +60,7 @@ void Player::OnInitialize() {
 			auto condition = transition->AddCondition<PlayerCondition_AllyDoingApass>();
 		}
 	}
+
 	//BallOnTheGround
 	{
 		Action<Player>* pBallOnGround = mpStateMachine->CreateAction<PlayerAction_BallOnTheGround>(State::BallOnTheGround);
@@ -76,6 +79,7 @@ void Player::OnInitialize() {
 			}
 		}
 	}
+
 	//Ally doing a pass
 	{
 		Action<Player>* pAllypass = mpStateMachine->CreateAction<PlayerAction_AllyDoingApass>(State::AllyDoingPass);
@@ -95,6 +99,7 @@ void Player::OnInitialize() {
 			
 		}
 	}
+
 	//Ennemy doing a pass
 	{
 		Action<Player>* pEnnemyPass = mpStateMachine->CreateAction<PlayerAction_EnnemyDoingApass>(State::EnnemyDoingPass);
@@ -111,10 +116,12 @@ void Player::OnInitialize() {
 		}
 	}
 }
+
 void Player::InitState() {
 
 	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
 	Player* holder = scene->GetBall()->GetHolder();
+
 	if (holder == this && mpStateMachine->GetCurrentState() != State::HasBall) {
 		std::cout << "Player now has the ball" << std::endl;
 		mpStateMachine->SetState(State::HasBall);
@@ -139,6 +146,7 @@ void Player::OnCollision(Entity* other)
 			mTimeBeforeInvic -= GetDeltaTime();
 			return;
 		}
+
 		if (!mHasBoost) {
 			if (!other->IsTag(mTag) && !other->IsTag(scene->Ballon)) {
 				Player* otherPlayer = dynamic_cast<Player*>(other);
@@ -162,6 +170,7 @@ void Player::OnCollision(Entity* other)
 				SetHasBall(true);
 			}
 		}
+
 		mTimeBeforeInvic = 1.5f;
 	
 }
@@ -189,7 +198,9 @@ const char* Player::GetStateName(State state) const
 			 SetSpeed(400);
 		 }
 		 else if (mBoostTime < 0) {
+			 SetSpeed(100);
 			 mHasBoost = false;
+			 mBoostTime = mBoostTimeHolder;
 		 }
 	 }
 	 if (mIsDoingPass) {

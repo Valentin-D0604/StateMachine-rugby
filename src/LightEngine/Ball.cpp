@@ -26,6 +26,7 @@ void Ball::OnCollision(Entity* other)
 void Ball::OnUpdate() {
 	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
 	std::vector<Player*> Teamate = scene->GetRugbyMen();
+
 	if (Shooting == false) {
 
 	if(Holder != nullptr) {

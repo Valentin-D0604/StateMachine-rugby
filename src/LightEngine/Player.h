@@ -11,6 +11,7 @@ protected:
 	int mTeam;
 	char playerRole;
 	float mTimeBeforeInvic = 0;
+	float mBoostTimeHolder = 2;
 	float mBoostTime = 2;
 	bool mHasBoost = false;
 	StateMachine<Player>* mpStateMachine;

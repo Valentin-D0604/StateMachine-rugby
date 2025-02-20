@@ -27,14 +27,15 @@ void RugbyScene::OnInitialize()
 
 		Player* rugbymen2 = CreateEntity<Player>(35, sf::Color(250,20,20));
 		rugbymen2->SetRole('m');
-		rugbymen2->SetOriginalPosition(300, (720 / 10) * 5);
 		rugbymen2->SetHasBall(true);
+		rugbymen2->SetOriginalPosition(300, (720 / 10) * 5);
 		rugbymen2->SetTeam(1);
 		rugbymen2->InitState();
 		mRugby.push_back(rugbymen2);
 
 		Player* rugbymen3 = CreateEntity<Player>(35, sf::Color(230, 70, 20));
 		rugbymen3->SetOriginalPosition(175, (720 / 10) * 8);
+		rugbymen3->SetHasBall(true);
 		rugbymen3->SetRole('b');
 		rugbymen3->SetTeam(1);
 		rugbymen3->InitState();
@@ -86,8 +87,10 @@ void RugbyScene::OnInitialize()
 		mRugby.push_back(rugbymen2e);
 
 	}
-	ball->Destroy();
+
 	Player* player = ball->GetHolder();
+	ball->Destroy();
+
 	ball = CreateEntity<Ball>(20, sf::Color::White);
 	ball->SetHolder(player);
 	pEntitySelected = nullptr;
@@ -95,6 +98,7 @@ void RugbyScene::OnInitialize()
 
 void RugbyScene::ResetPositions() {
 	for (Player* player : mRugby) {
+		player->SetSpeed(100);
 		player->SetPosition(player->GetOriginalPosition().x, player->GetOriginalPosition().y);
 	}
 }
@@ -159,10 +163,8 @@ void RugbyScene::OnUpdate()
 
 		//Debug::DrawCircle(position.x, position.y, 10, sf::Color::Blue);
 	}
-	Debug::DrawText(0, 0, "Score RED : " + std::to_string(scoreTeam1) + " | Score BLUE : "
-		+ std::to_string(scoreTeam2), sf::Color::White);
-	//TOUCHDOWNS
 
+	//TOUCHDOWNS
 	for (Player* player : mRugby)
 	{
 		sf::Vector2f position = player->GetPosition();
@@ -198,6 +200,7 @@ void RugbyScene::OnUpdate()
 
 		// Gestion des limites du terrain
 	}
+
 	//All players movement limits
 	for (Player* player : mRugby) {
 		sf::Vector2f position = player->GetPosition();
