@@ -20,6 +20,7 @@
 void Player::OnInitialize() {
 	mpStateMachine = new StateMachine<Player>(this, State::Count);
 	SetRigidBody(true);
+	mHasBoost = false;
 	//PlayerHasBall
 	 {
 		Action<Player>* pHasBall = mpStateMachine->CreateAction<PlayerAction_HasBall>(State::HasBall);
@@ -117,6 +118,7 @@ void Player::OnInitialize() {
 	
 		}
 	}
+	mHasBoost = false;
 }
 
 void Player::InitState() {
@@ -139,6 +141,11 @@ void Player::InitState() {
 	else if (!holder) {
 		mpStateMachine->SetState(State::BallOnTheGround);
 	}
+}
+
+void Player::SetBoost()
+{
+	mHasBoost = false;
 }
 
 std::vector<Player*> Player::GetEnnemy(float radius)

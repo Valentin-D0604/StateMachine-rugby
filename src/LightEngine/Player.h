@@ -47,6 +47,7 @@ public:
 	bool IsEnemyInFront(Player* Enemy);
 	bool IsEnemyOnPassLine(Player* ally);
 	void InitState();
+	void SetBoost();
 	std::vector<Player*> GetEnnemy(float radius);
 
 protected :

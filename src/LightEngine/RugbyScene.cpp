@@ -8,12 +8,14 @@
 
 void RugbyScene::OnInitialize()
 {
+	Player* player = nullptr;
 	ball = CreateEntity<Ball>(20, sf::Color::White);
 	//Team 1 - RED
 	{
 		Player* rugbymen = CreateEntity<Player>(35, sf::Color(250,210,20)); // it trigger GetHolder
 		rugbymen->SetOriginalPosition(50, 720 / 10);
 		rugbymen->SetRole('t');
+		rugbymen->SetHasBall(true);
 		rugbymen->SetTeam(1);
 		rugbymen->InitState();
 		mRugby.push_back(rugbymen);
@@ -21,6 +23,7 @@ void RugbyScene::OnInitialize()
 		Player* rugbymen1 = CreateEntity<Player>(35, sf::Color(250, 210, 20));
 		rugbymen1->SetOriginalPosition(175, (720 / 10) * 2);
 		rugbymen1->SetRole('t');
+		rugbymen1->SetHasBall(true);
 		rugbymen1->SetTeam(1);
 		rugbymen1->InitState();
 		mRugby.push_back(rugbymen1);
@@ -28,6 +31,7 @@ void RugbyScene::OnInitialize()
 		Player* rugbymen2 = CreateEntity<Player>(35, sf::Color(250,20,20));
 		rugbymen2->SetRole('m');
 		rugbymen2->SetHasBall(true);
+		player = rugbymen2;
 		rugbymen2->SetOriginalPosition(300, (720 / 10) * 5);
 		rugbymen2->SetTeam(1);
 		rugbymen2->InitState();
@@ -36,7 +40,7 @@ void RugbyScene::OnInitialize()
 		Player* rugbymen3 = CreateEntity<Player>(35, sf::Color(230, 70, 20));
 		rugbymen3->SetOriginalPosition(175, (720 / 10) * 8);
 		rugbymen3->SetRole('b');
-		rugbymen3->SetHasBall(true);
+		rugbymen3->SetHasBall(false);
 		rugbymen3->SetTeam(1);
 		rugbymen3->InitState();
 		mRugby.push_back(rugbymen3);
@@ -44,6 +48,7 @@ void RugbyScene::OnInitialize()
 		Player* rugbymen4 = CreateEntity<Player>(35, sf::Color(230, 70,20));
 		rugbymen4->SetOriginalPosition(50, (720 / 10) * 9);
 		rugbymen4->SetRole('b');
+		rugbymen4->SetHasBall(false);
 		rugbymen4->SetTeam(1);
 		rugbymen4->InitState();
 		mRugby.push_back(rugbymen4);
@@ -54,6 +59,7 @@ void RugbyScene::OnInitialize()
 		Player* rugbymen2a = CreateEntity<Player>(35, sf::Color(100,50,240));
 		rugbymen2a->SetOriginalPosition(1280-50, 720 / 10);
 		rugbymen2a->SetRole('t');
+		rugbymen2a->SetHasBall(false);
 		rugbymen2a->SetTeam(2);
 		rugbymen2a->InitState();
 		mRugby.push_back(rugbymen2a);
@@ -61,6 +67,7 @@ void RugbyScene::OnInitialize()
 		Player* rugbymen2b = CreateEntity<Player>(35, sf::Color(100, 50, 240));
 		rugbymen2b->SetOriginalPosition(1280-175, (720 / 10) * 2);
 		rugbymen2b->SetRole('t');
+		rugbymen2b->SetHasBall(false);
 		rugbymen2b->SetTeam(2);
 		rugbymen2b->InitState();
 		mRugby.push_back(rugbymen2b);
@@ -68,6 +75,7 @@ void RugbyScene::OnInitialize()
 		Player* rugbymen2c = CreateEntity<Player>(35, sf::Color(20,70,255));
 		rugbymen2c->SetRole('m');
 		rugbymen2c->SetOriginalPosition(1280-300, (720 / 10) * 5);
+		rugbymen2c->SetHasBall(false);
 		rugbymen2c->SetTeam(2);
 		rugbymen2c->InitState();
 		mRugby.push_back(rugbymen2c);
@@ -75,6 +83,7 @@ void RugbyScene::OnInitialize()
 		Player* rugbymen2d = CreateEntity<Player>(35, sf::Color(0,255,200));
 		rugbymen2d->SetOriginalPosition(1280-175, (720 / 10) * 8);
 		rugbymen2d->SetRole('b');
+		rugbymen2d->SetHasBall(false);
 		rugbymen2d->SetTeam(2);
 		rugbymen2d->InitState();
 		mRugby.push_back(rugbymen2d);
@@ -82,19 +91,14 @@ void RugbyScene::OnInitialize()
 		Player* rugbymen2e = CreateEntity<Player>(35, sf::Color(0, 255, 200));
 		rugbymen2e->SetOriginalPosition(1280-50, (720 / 10) * 9);
 		rugbymen2e->SetRole('b');
+		rugbymen2e->SetHasBall(false);
 		rugbymen2e->SetTeam(2);
 		rugbymen2e->InitState();
 		mRugby.push_back(rugbymen2e);
 
 	}
-
-	Player* player = ball->GetHolder();
 	ball->Destroy();
-
 	ball = CreateEntity<Ball>(20, sf::Color::White);
-	for (int i = 0; i < mRugby.size(); i++) {
-		ball->SetHolder(mRugby[i]);
-	}
 	ball->SetHolder(player);
 	pEntitySelected = nullptr;
 }
@@ -182,6 +186,7 @@ void RugbyScene::OnUpdate()
 				scoreTeam2 += 1;
 				//Give ball to lead team 1
 				for (Player* player : mRugby) {
+					player->SetBoost();
 					if (player->GetTeam() == Tag::Team1 && player->GetRole() == 'm') {
 						//pEntitySelected->mHasBall = false;
 						player->SetHasBall(true);
@@ -194,6 +199,7 @@ void RugbyScene::OnUpdate()
 				scoreTeam1 += 1;
 				//Give ball to lead team 2
 				for (Player* player : mRugby) {
+					player->SetBoost();
 					if (player->GetTeam() == Tag::Team2 && player->GetRole() == 'm') {
 						//pEntitySelected->mHasBall = false;
 						player->SetHasBall(true);
