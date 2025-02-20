@@ -48,6 +48,9 @@ public:
 	bool IsEnemyOnPassLine(Player* ally);
 	void InitState();
 	void SetBoost();
+	float DistanceTo(Player* other);
+	Player* GetClosestEnemy();
+	Player* FindBestPassOption();
 	std::vector<Player*> GetEnnemy(float radius);
 
 protected :

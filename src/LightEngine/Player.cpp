@@ -1,6 +1,6 @@
 
 #include <iostream>
-#define USE_AI
+//#define USE_AI
 
 #include "Player.h"
 #include "RugbyScene.h"
@@ -13,9 +13,6 @@
 #include "PlayerAction.h"
 #include "PlayerCondition.h"
 
-/* TODO
-- FIX -> Player need to be selected and moved one time to be able to act
-*/
 
 void Player::OnInitialize() {
 	mpStateMachine = new StateMachine<Player>(this, State::Count);
@@ -118,7 +115,6 @@ void Player::OnInitialize() {
 	
 		}
 	}
-	mHasBoost = false;
 }
 
 void Player::InitState() {
@@ -143,25 +139,7 @@ void Player::InitState() {
 	}
 }
 
-void Player::SetBoost()
-{
-	mHasBoost = false;
-}
 
-std::vector<Player*> Player::GetEnnemy(float radius)
-{
-	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
-	std::vector<Player*> Teamate = scene->GetRugbyMen();
-	std::vector<Player*> enemies;
-	for (int i = 0; i < scene->GetRugbyMen().size(); i++) {
-		if (Teamate[i]->IsTag(mTag)) continue;
-		if (Utils::GetDistance(this->GetPosition().x, this->GetPosition().y,
-			Teamate[i]->GetPosition().x, Teamate[i]->GetPosition().y) <= radius) {
-			enemies.push_back(Teamate[i]);
-		}
-	}
-	return enemies;
-}
 
 void Player::OnCollision(Entity* other)
 {
@@ -189,7 +167,7 @@ void Player::OnCollision(Entity* other)
 					}
 				}
 			}
-			else if (other->IsTag(scene->Ballon)) {
+			else if (other->IsTag(scene->Ballon) && scene->GetBall()->GetHolder() != this) {
 				std::cout << "gotBall"; 
 				scene->GetBall()->SetOldHolder(nullptr);
 				SetHasBall(true);
@@ -198,6 +176,21 @@ void Player::OnCollision(Entity* other)
 
 		mTimeBeforeInvic = 1.5f;
 	
+}
+
+std::vector<Player*> Player::GetEnnemy(float radius)
+{
+	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
+	std::vector<Player*> Teamate = scene->GetRugbyMen();
+	std::vector<Player*> enemies;
+	for (int i = 0; i < scene->GetRugbyMen().size(); i++) {
+		if (Teamate[i]->IsTag(mTag)) continue;
+		if (Utils::GetDistance(this->GetPosition().x, this->GetPosition().y,
+			Teamate[i]->GetPosition().x, Teamate[i]->GetPosition().y) <= radius) {
+			enemies.push_back(Teamate[i]);
+		}
+	}
+	return enemies;
 }
 
 const char* Player::GetStateName(State state) const
@@ -398,10 +391,42 @@ const char* Player::GetStateName(State state) const
 	 }
  }
 
+ float Player::DistanceTo(Player* other) {
+	 if (!other) return 0; // Éviter les erreurs
+
+	 float dx = this->GetPosition().x - other->GetPosition().x;
+	 float dy = this->GetPosition().y - other->GetPosition().y;
+
+	 return std::sqrt(dx * dx + dy * dy); // Distance Euclidienne
+ }
+
+ Player* Player::GetClosestEnemy() {
+	 RugbyScene* scene = dynamic_cast<RugbyScene*>(this->GetScene());
+	 std::vector<Player*> enemies = this->GetEnnemy(200); 
+
+	 if (enemies.empty()) return nullptr; 
+
+	 Player* closestEnemy = nullptr;
+	 float minDistance = 0; 
+
+	 for (Player* enemy : enemies) {
+		 float distance = this->DistanceTo(enemy); 
+
+		 if (distance < minDistance) {
+			 minDistance = distance;
+			 closestEnemy = enemy;
+		 }
+	 }
+
+	 return closestEnemy;
+ }
+
  void Player::SetHasBall(bool ball) {
+	 if (ball) {
 		mHasBoost = true;
-		RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
-		scene->GetBall()->SetHolder(this);
+			RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
+			scene->GetBall()->SetHolder(this);
+	}
  }
 
  sf::Vector2f Player::GetOriginalPosition()
@@ -417,4 +442,9 @@ const char* Player::GetStateName(State state) const
 
  void Player::setReceive(bool receive) {
 	 mReceivePass = receive;
+ }
+
+ void Player::SetBoost()
+ {
+	 mHasBoost = false;
  }

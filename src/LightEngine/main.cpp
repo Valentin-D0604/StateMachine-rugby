@@ -10,6 +10,7 @@
 
 int main() 
 {
+	srand(time(NULL));
     GameManager* pInstance = GameManager::Get();
 
 	pInstance->CreateWindow(1280, 720, "RugbyScene", 60, sf::Color::Black);
