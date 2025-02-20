@@ -1,5 +1,6 @@
 
 #include <iostream>
+#define USE_AI
 
 #include "Player.h"
 #include "RugbyScene.h"
@@ -253,7 +254,7 @@ const char* Player::GetStateName(State state) const
 		 if (Teamate[i]->GetTeam() == scene->Team1) { if (Teamate[i]->GetPosition().x >= GetPosition().x) continue; }
 		 if (Teamate[i]->GetTeam() == scene->Team2) { if (Teamate[i]->GetPosition().x <= GetPosition().x) continue; }
 		 if (IsEnemyOnPassLine(Teamate[i])) continue;
-		 // if teamate n'a pas d'ennemie a côté
+		 if (Teamate[i]->GetEnnemy(100).size() >= 2) continue;
 		 if (selectedTeamate == nullptr) {
 			 selectedTeamate = Teamate[i]; 
 		 }
