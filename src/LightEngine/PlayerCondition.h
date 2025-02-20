@@ -31,17 +31,3 @@ class PlayerCondition_IsBallFree : public Condition<Player>
 public:
 	bool OnTest(Player* owner) override;
 };
-
-class PlayerCondition_AllyDoingApass : public Condition<Player>
-{
-public:
-	bool OnTest(Player* owner) override;
-};
-
-class PlayerCondition_EnnemyDoingApass : public Condition<Player>
-{
-public:
-	bool OnTest(Player* owner) override;
-};
-
-

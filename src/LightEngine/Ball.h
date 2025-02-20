@@ -16,9 +16,9 @@ public:
 	virtual void OnUpdate();
 	virtual void OnInitialize();
 	virtual void OnDestroy();
-	void ShootBall();
+	void ShootBall(Player* target);
 	Player* GetHolder();
-protected :
+protected:
 	friend class PlayerAction_EnnemyHasBall;
 };
 

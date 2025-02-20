@@ -19,17 +19,22 @@ void Player::OnInitialize() {
 	SetRigidBody(true);
 	mHasBoost = false;
 	//PlayerHasBall
-	 {
+	{
 		Action<Player>* pHasBall = mpStateMachine->CreateAction<PlayerAction_HasBall>(State::HasBall);
 		{//balls on the ground
 			auto transition = pHasBall->CreateTransition(State::BallOnTheGround);
-			auto condition = transition->AddCondition<PlayerCondition_LoseBall>();
+			auto condition = transition->AddCondition<PlayerCondition_IsBallFree>();
 		}
 		{//Pass to ally
 			auto transition = pHasBall->CreateTransition(State::AllyHasBall);
-			auto condition = transition->AddCondition<PlayerCondition_AllyDoingApass>();
+			auto condition = transition->AddCondition<PlayerCondition_AllyGetBall>();
 		}
-	 }
+		{//Pass to ally
+			auto transition = pHasBall->CreateTransition(State::EnnemyHasBall);
+			auto condition = transition->AddCondition<PlayerCondition_EnnemyGetBall>();
+		}
+
+	}
 
 	//EnnemyHasBall
 	{
@@ -39,8 +44,16 @@ void Player::OnInitialize() {
 			auto condition = transition->AddCondition<PlayerCondition_IsBallFree>();
 		}
 		{//Ennemy doing a pass
-			auto transition = pEnnemyHasBall->CreateTransition(State::EnnemyDoingPass);
-			auto condition = transition->AddCondition<PlayerCondition_EnnemyDoingApass>();
+			auto transition = pEnnemyHasBall->CreateTransition(State::AllyHasBall);
+			auto condition = transition->AddCondition<PlayerCondition_AllyGetBall>();
+		}
+		{//ally give you the ball
+			auto transition = pEnnemyHasBall->CreateTransition(State::HasBall);
+			auto condition = transition->AddCondition<PlayerCondition_GetBall>();
+		}
+		{//ally give you the ball
+			auto transition = pEnnemyHasBall->CreateTransition(State::EnnemyHasBall);
+			auto condition = transition->AddCondition<PlayerCondition_EnnemyGetBall>();
 		}
 	}
 
@@ -56,8 +69,12 @@ void Player::OnInitialize() {
 			auto condition = transition->AddCondition<PlayerCondition_GetBall>();
 		}
 		{//ally give you the ball
-			auto transition = pAllyHasBall->CreateTransition(State::AllyDoingPass);
-			auto condition = transition->AddCondition<PlayerCondition_AllyDoingApass>();
+			auto transition = pAllyHasBall->CreateTransition(State::EnnemyHasBall);
+			auto condition = transition->AddCondition<PlayerCondition_EnnemyGetBall>();
+		}
+		{//Ennemy doing a pass
+			auto transition = pAllyHasBall->CreateTransition(State::AllyHasBall);
+			auto condition = transition->AddCondition<PlayerCondition_AllyGetBall>();
 		}
 	}
 
@@ -77,42 +94,6 @@ void Player::OnInitialize() {
 				auto transition = pBallOnGround->CreateTransition(State::AllyHasBall);
 				auto condition = transition->AddCondition<PlayerCondition_AllyGetBall>();
 			}
-		}
-	}
-
-	//Ally doing a pass
-	{
-		Action<Player>* pAllypass = mpStateMachine->CreateAction<PlayerAction_AllyDoingApass>(State::AllyDoingPass);
-		{
-			{//Pass to you
-				auto transition = pAllypass->CreateTransition(State::HasBall);
-				auto condition = transition->AddCondition<PlayerCondition_GetBall>();
-			}
-			{ //Pass to another ally
-				auto transition = pAllypass->CreateTransition(State::AllyHasBall);
-				auto condition = transition->AddCondition<PlayerCondition_GetBall>();
-			}
-			{ //ball fall on the ground
-				auto transition = pAllypass->CreateTransition(State::BallOnTheGround);
-				auto condition = transition->AddCondition<PlayerCondition_IsBallFree>();
-			}
-			
-		}
-	}
-
-	//Ennemy doing a pass
-	{
-		Action<Player>* pEnnemyPass = mpStateMachine->CreateAction<PlayerAction_EnnemyDoingApass>(State::EnnemyDoingPass);
-		{
-			{ //Pass to another ennemy
-				auto transition = pEnnemyPass->CreateTransition(State::EnnemyHasBall);
-				auto condition = transition->AddCondition<PlayerCondition_EnnemyGetBall>();
-			}
-			{ //ball fall on the ground
-				auto transition = pEnnemyPass->CreateTransition(State::BallOnTheGround);
-				auto condition = transition->AddCondition<PlayerCondition_IsBallFree>();
-			}
-	
 		}
 	}
 }
@@ -144,38 +125,38 @@ void Player::InitState() {
 void Player::OnCollision(Entity* other)
 {
 	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
-		if (mTimeBeforeInvic >= 0) {
-			mTimeBeforeInvic -= GetDeltaTime();
-			return;
-		}
+	if (mTimeBeforeInvic >= 0) {
+		mTimeBeforeInvic -= GetDeltaTime();
+		return;
+	}
 
-		if (!mHasBoost) {
-			if (!other->IsTag(mTag) && !other->IsTag(scene->Ballon)) {
-				Player* otherPlayer = dynamic_cast<Player*>(other);
-				if (otherPlayer) {
-					if (scene->GetBall()->GetHolder() == otherPlayer && !otherPlayer->mIsDoingPass) {
-						if (mTimeBeforeInvic <= 0) { 
-							SetHasBall(true);
-							otherPlayer->SetHasBall(false);
-							mTimeBeforeInvic = 1.5f;
-						}
-					}
-					else if (scene->GetBall()->GetHolder() == this) {
-						SetHasBall(false);
-						otherPlayer->SetHasBall(true);
-						std::cout << "LostBall" << std::endl;
+	if (!mHasBoost) {
+		if (!other->IsTag(mTag) && !other->IsTag(scene->Ballon)) {
+			Player* otherPlayer = dynamic_cast<Player*>(other);
+			if (otherPlayer) {
+				if (scene->GetBall()->GetHolder() == otherPlayer && !otherPlayer->mIsDoingPass) {
+					if (mTimeBeforeInvic <= 0) {
+						SetHasBall(true);
+						otherPlayer->SetHasBall(false);
+						mTimeBeforeInvic = 1.5f;
 					}
 				}
-			}
-			else if (other->IsTag(scene->Ballon) && scene->GetBall()->GetHolder() != this) {
-				std::cout << "gotBall"; 
-				scene->GetBall()->SetOldHolder(nullptr);
-				SetHasBall(true);
+				else if (scene->GetBall()->GetHolder() == this) {
+					SetHasBall(false);
+					otherPlayer->SetHasBall(true);
+					std::cout << "LostBall" << std::endl;
+				}
 			}
 		}
+		else if (other->IsTag(scene->Ballon) && scene->GetBall()->GetHolder() != this) {
+			std::cout << "gotBall";
+			scene->GetBall()->SetOldHolder(nullptr);
+			SetHasBall(true);
+		}
+	}
 
-		mTimeBeforeInvic = 1.5f;
-	
+	mTimeBeforeInvic = 1.5f;
+
 }
 
 std::vector<Player*> Player::GetEnnemy(float radius)
@@ -201,250 +182,248 @@ const char* Player::GetStateName(State state) const
 	case AllyHasBall: return "AllyHasBall";
 	case EnnemyHasBall: return "EnnemyHasBall";
 	case BallOnTheGround: return "BallOnTheGround";
-	case AllyDoingPass: return "AllyDoingPass";
-	case EnnemyDoingPass: return "EnnemyDoingPass";
 	default: return "Unknown";
 	}
 }
 
- void Player::OnUpdate() {
-	 const char* stateName = GetStateName((Player::State)mpStateMachine->GetCurrentState());
-	 Debug::DrawText(GetPosition().x, GetPosition().y - 50, stateName, 0.5f, 0.5f, sf::Color::Red);
-	 if (mHasBoost) {
-		 if (mBoostTime >= 0) {
-			 mBoostTime -= GetDeltaTime();
-			 SetSpeed(400);
-		 }
-		 else if (mBoostTime < 0) {
-			 SetSpeed(100);
-			 mHasBoost = false;
-			 mBoostTime = mBoostTimeHolder;
-		 }
-	 }
-	 if (mIsDoingPass) {
-		 int PassTime=0;
-		 if (PassTime >= 2) {
-			// mIsDoingPass = false;
-		 }
-		 else { PassTime += GetDeltaTime(); }
-	 }
-	 Player* selectedTeamate = nullptr;
-	 RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
-	 std::vector<Player*> Teamate = scene->GetRugbyMen();
-	 for (int i = 0; i < scene->GetRugbyMen().size(); i++) {
-		 if (scene->GetBall()->GetHolder() != this) continue;
-		 if (mHasBoost) continue;
-		 if (!Teamate[i]->IsTag(mTag)) continue;
-		 if (Teamate[i]->GetTeam() == scene->Team1) { if (Teamate[i]->GetPosition().x >= GetPosition().x) continue; }
-		 if (Teamate[i]->GetTeam() == scene->Team2) { if (Teamate[i]->GetPosition().x <= GetPosition().x) continue; }
-		 if (selectedTeamate == nullptr) {
-			 selectedTeamate = Teamate[i];
-		 }
-		 else if (selectedTeamate != nullptr && Teamate[i]->GetPosition().x >= selectedTeamate->GetPosition().x) {
-			 selectedTeamate = Teamate[i];
-		 }
-		 Debug::DrawLine(GetPosition().x, GetPosition().y, selectedTeamate->GetPosition().x, selectedTeamate->GetPosition().y, sf::Color::Magenta);
-	 }
-	 InitState();
+void Player::OnUpdate() {
+	const char* stateName = GetStateName((Player::State)mpStateMachine->GetCurrentState());
+	Debug::DrawText(GetPosition().x, GetPosition().y - 50, stateName, 0.5f, 0.5f, sf::Color::Red);
+	if (mHasBoost) {
+		if (mBoostTime >= 0) {
+			mBoostTime -= GetDeltaTime();
+			SetSpeed(400);
+		}
+		else if (mBoostTime < 0) {
+			SetSpeed(100);
+			mHasBoost = false;
+			mBoostTime = mBoostTimeHolder;
+		}
+	}
+	Player* selectedTeamate = nullptr;
+	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
+	std::vector<Player*> Teamate = scene->GetRugbyMen();
+	for (int i = 0; i < scene->GetRugbyMen().size(); i++) {
+		if (!scene->GetBall()->GetHolder()) return;
+		if (scene->GetBall()->GetHolder() != this) continue;
+		if (mHasBoost) continue;
+		if (!Teamate[i]->IsTag(mTag)) continue;
+		if (Teamate[i]->GetTeam() == scene->Team1) { if (Teamate[i]->GetPosition().x >= GetPosition().x) continue; }
+		if (Teamate[i]->GetTeam() == scene->Team2) { if (Teamate[i]->GetPosition().x <= GetPosition().x) continue; }
+		if (selectedTeamate == nullptr) {
+			selectedTeamate = Teamate[i];
+		}
+		else if (selectedTeamate != nullptr && Teamate[i]->GetPosition().x >= selectedTeamate->GetPosition().x) {
+			selectedTeamate = Teamate[i];
+		}
+		Debug::DrawLine(GetPosition().x, GetPosition().y, selectedTeamate->GetPosition().x, selectedTeamate->GetPosition().y, sf::Color::Magenta);
+	}
 #ifdef USE_AI
-	 mpStateMachine->Update();
+	mpStateMachine->Update();
 #else
 	// mpStateMachine->Update();
 #endif
- }
+}
 
- void Player::PassBall() {
-	 Player* selectedTeamate = nullptr;
-	 RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
-	 std::vector<Player*> Teamate = scene->GetRugbyMen();
-	 for (int i = 0; i < scene->GetRugbyMen().size();i++) {
-		 if (scene->GetBall()->GetHolder() != this) return;
-		 if (mHasBoost) return; 
-		 if (!Teamate[i]->IsTag(mTag)) continue;
-		 if (Teamate[i]->GetTeam() == scene->Team1) { if (Teamate[i]->GetPosition().x >= GetPosition().x) continue; }
-		 if (Teamate[i]->GetTeam() == scene->Team2) { if (Teamate[i]->GetPosition().x <= GetPosition().x) continue; }
-		 if (IsEnemyOnPassLine(Teamate[i])) continue;
-		 if (Teamate[i]->GetEnnemy(100).size() >= 2) continue;
-		 if (selectedTeamate == nullptr) {
-			 selectedTeamate = Teamate[i]; 
-		 }
-		 else if (selectedTeamate != nullptr && Teamate[i]->GetPosition().x >= selectedTeamate->GetPosition().x) {
+void Player::PassBall() {
+	Player* selectedTeamate = nullptr;
+	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
+	std::vector<Player*> Teamate = scene->GetRugbyMen();
+	for (int i = 0; i < scene->GetRugbyMen().size(); i++) {
+		if (!scene->GetBall()->GetHolder()) return;
+		if (scene->GetBall()->GetHolder() != this) return;
+		if (mHasBoost) return;
+		if (!Teamate[i]->IsTag(mTag)) continue;
+		if (Teamate[i]->GetTeam() == scene->Team1) { if (Teamate[i]->GetPosition().x >= GetPosition().x) continue; }
+		if (Teamate[i]->GetTeam() == scene->Team2) { if (Teamate[i]->GetPosition().x <= GetPosition().x) continue; }
+		if (IsEnemyOnPassLine(Teamate[i])) continue;
+		if (Teamate[i]->GetEnnemy(100).size() >= 2) continue;
+		if (selectedTeamate == nullptr) {
 			selectedTeamate = Teamate[i];
-			}
-		 Debug::DrawLine(GetPosition().x, GetPosition().y, selectedTeamate->GetPosition().x, selectedTeamate->GetPosition().y, sf::Color::Magenta);
+		}
+		else if (selectedTeamate != nullptr && Teamate[i]->GetPosition().x >= selectedTeamate->GetPosition().x) {
+			selectedTeamate = Teamate[i];
+		}
+		Debug::DrawLine(GetPosition().x, GetPosition().y, selectedTeamate->GetPosition().x, selectedTeamate->GetPosition().y, sf::Color::Magenta);
 	}
-	 if (selectedTeamate != nullptr) {
-		 mIsDoingPass = true;
-		 selectedTeamate->setReceive(true);
-		 Ball* ball = scene->GetBall();
-		 ball->SetHolder(nullptr);
-		 ball->SetOldHolder(this);
-		 ball->ShootBall();
-		 ball->GoToDirection(selectedTeamate->GetPosition().x, selectedTeamate->GetPosition().y, 200);
-	 }
- }
- 
- char Player::GetRole() {
-	 return playerRole;
- }
+	if (selectedTeamate == nullptr) {
+		std::cout << "Aucun coéquipier sélectionné pour la passe !" << std::endl;
+	}
+	else {
+		std::cout << "Passe à : " << selectedTeamate->GetPosition().x << ", " << selectedTeamate->GetPosition().y << std::endl;
+	}
 
- void Player::SetRole(char roleLetter) {
-	 switch (roleLetter) {
-	 case 'm':
-	 case 'M':
-		 playerRole = 'm';
-		 break;
-	 case 't':
-	 case 'T':
-		 playerRole = 't';
-		 break;
-	 case 'b':
-	 case 'B':
-		 playerRole = 'b';
-		 break;
-	 default:
-		 return;
-	 }
- }
+	if (selectedTeamate != nullptr) {
+		mIsDoingPass = true;
+		selectedTeamate->setReceive(true);
+		Ball* ball = scene->GetBall();
+		ball->SetHolder(nullptr);
+		ball->SetOldHolder(this);
+		ball->ShootBall(selectedTeamate);
+	}
+}
 
- int Player::GetTeam() {
-	 return mTag;
- }
+char Player::GetRole() {
+	return playerRole;
+}
 
- float DistancePointSegment(const sf::Vector2f& point, const sf::Vector2f& A, const sf::Vector2f& B)
- {
-	 sf::Vector2f AB = B - A;
-	 sf::Vector2f AP = point - A;
+void Player::SetRole(char roleLetter) {
+	switch (roleLetter) {
+	case 'm':
+	case 'M':
+		playerRole = 'm';
+		break;
+	case 't':
+	case 'T':
+		playerRole = 't';
+		break;
+	case 'b':
+	case 'B':
+		playerRole = 'b';
+		break;
+	default:
+		return;
+	}
+}
 
-	 float ab2 = AB.x * AB.x + AB.y * AB.y; 
-	 float ap_ab = AP.x * AB.x + AP.y * AB.y;
-	 float t = ap_ab / ab2; 
+int Player::GetTeam() {
+	return mTag;
+}
 
-	 if (t < 0.0f) t = 0.0f;
-	 if (t > 1.0f) t = 1.0f; 
+float DistancePointSegment(const sf::Vector2f& point, const sf::Vector2f& A, const sf::Vector2f& B)
+{
+	sf::Vector2f AB = B - A;
+	sf::Vector2f AP = point - A;
 
-	 sf::Vector2f projection = A + t * AB;
-	 sf::Vector2f diff = point - projection;
+	float ab2 = AB.x * AB.x + AB.y * AB.y;
+	float ap_ab = AP.x * AB.x + AP.y * AB.y;
+	float t = ap_ab / ab2;
 
-	 return std::sqrt(diff.x * diff.x + diff.y * diff.y); 
- }
+	if (t < 0.0f) t = 0.0f;
+	if (t > 1.0f) t = 1.0f;
 
- bool Player::IsEnemyOnPassLine(Player* ally) {
-	 RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
-	 std::vector<Player*> enemies = GetEnnemy(500); 
+	sf::Vector2f projection = A + t * AB;
+	sf::Vector2f diff = point - projection;
 
-	 sf::Vector2f startPos = GetPosition();
-	 sf::Vector2f endPos = ally->GetPosition();
+	return std::sqrt(diff.x * diff.x + diff.y * diff.y);
+}
 
-	 for (Player* enemy : enemies) {
-		 sf::Vector2f enemyPos = enemy->GetPosition();
+bool Player::IsEnemyOnPassLine(Player* ally) {
+	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
+	std::vector<Player*> enemies = GetEnnemy(500);
+
+	sf::Vector2f startPos = GetPosition();
+	sf::Vector2f endPos = ally->GetPosition();
+
+	for (Player* enemy : enemies) {
+		sf::Vector2f enemyPos = enemy->GetPosition();
 
 
-		 float distance = DistancePointSegment(enemyPos, startPos, endPos);
-		 if (distance < 20.0f) {
-			 return true;
-		 }
-	 }
-	 return false;
- }
- void Player::SetTeam(int team) {
-	 mTeam = team;
-	 if (mTeam == 1) SetTag(RugbyScene::Tag::Team1);
-	 else if (mTeam == 2) SetTag(RugbyScene::Tag::Team2);
- }
+		float distance = DistancePointSegment(enemyPos, startPos, endPos);
+		if (distance < 20.0f) {
+			return true;
+		}
+	}
+	return false;
+}
+void Player::SetTeam(int team) {
+	mTeam = team;
+	if (mTeam == 1) SetTag(RugbyScene::Tag::Team1);
+	else if (mTeam == 2) SetTag(RugbyScene::Tag::Team2);
+}
 
- void Player::OnDestroy() {
-	 std::cout << "destroyed";
- }
+void Player::OnDestroy() {
+	std::cout << "destroyed";
+}
 
- bool Player::IsEnemyBehind(Player* Enemy)
- {
-	 RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
-	 if (GetTeam() == scene->Team1) {
-		 if (Enemy->GetPosition().x < GetPosition().x) {
-			 return true;
-		 }
-		 return false;
-	 }
-	 else if (GetTeam() == scene->Team2) {
-		 if (Enemy->GetPosition().x > GetPosition().x) {
-			 return true;
-		 }
-		 return false;
-	 }
- }
+bool Player::IsEnemyBehind(Player* Enemy)
+{
+	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
+	if (GetTeam() == scene->Team1) {
+		if (Enemy->GetPosition().x < GetPosition().x) {
+			return true;
+		}
+		return false;
+	}
+	else if (GetTeam() == scene->Team2) {
+		if (Enemy->GetPosition().x > GetPosition().x) {
+			return true;
+		}
+		return false;
+	}
+}
 
- bool Player::IsEnemyInFront(Player* Enemy)
- {
-	 RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
-	 if (GetTeam() == scene->Team1) {
-		 if (Enemy->GetPosition().x > GetPosition().x) {
-			 return true;
-		 }
-		 return false;
-	 }
-	 else if (GetTeam() == scene->Team2) {
-		 if (Enemy->GetPosition().x < GetPosition().x) {
-			 return true;
-		 }
-		 return false;
-	 }
- }
+bool Player::IsEnemyInFront(Player* Enemy)
+{
+	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
+	if (GetTeam() == scene->Team1) {
+		if (Enemy->GetPosition().x > GetPosition().x) {
+			return true;
+		}
+		return false;
+	}
+	else if (GetTeam() == scene->Team2) {
+		if (Enemy->GetPosition().x < GetPosition().x) {
+			return true;
+		}
+		return false;
+	}
+}
 
- float Player::DistanceTo(Player* other) {
-	 if (!other) return 0; // Éviter les erreurs
+float Player::DistanceTo(Player* other) {
+	if (!other) return 0; // Éviter les erreurs
 
-	 float dx = this->GetPosition().x - other->GetPosition().x;
-	 float dy = this->GetPosition().y - other->GetPosition().y;
+	float dx = this->GetPosition().x - other->GetPosition().x;
+	float dy = this->GetPosition().y - other->GetPosition().y;
 
-	 return std::sqrt(dx * dx + dy * dy); // Distance Euclidienne
- }
+	return std::sqrt(dx * dx + dy * dy); // Distance Euclidienne
+}
 
- Player* Player::GetClosestEnemy() {
-	 RugbyScene* scene = dynamic_cast<RugbyScene*>(this->GetScene());
-	 std::vector<Player*> enemies = this->GetEnnemy(200); 
+Player* Player::GetClosestEnemy() {
+	RugbyScene* scene = dynamic_cast<RugbyScene*>(this->GetScene());
+	std::vector<Player*> enemies = this->GetEnnemy(200);
 
-	 if (enemies.empty()) return nullptr; 
+	if (enemies.empty()) return nullptr;
 
-	 Player* closestEnemy = nullptr;
-	 float minDistance = 0; 
+	Player* closestEnemy = nullptr;
+	float minDistance = 0;
 
-	 for (Player* enemy : enemies) {
-		 float distance = this->DistanceTo(enemy); 
+	for (Player* enemy : enemies) {
+		float distance = this->DistanceTo(enemy);
 
-		 if (distance < minDistance) {
-			 minDistance = distance;
-			 closestEnemy = enemy;
-		 }
-	 }
+		if (distance < minDistance) {
+			minDistance = distance;
+			closestEnemy = enemy;
+		}
+	}
 
-	 return closestEnemy;
- }
+	return closestEnemy;
+}
 
- void Player::SetHasBall(bool ball) {
-	 if (ball) {
+void Player::SetHasBall(bool ball) {
+	if (ball) {
 		mHasBoost = true;
-			RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
-			scene->GetBall()->SetHolder(this);
+		RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
+		scene->GetBall()->SetHolder(this);
 	}
- }
+}
 
- sf::Vector2f Player::GetOriginalPosition()
- {
-	 return ogPosition;
- }
+sf::Vector2f Player::GetOriginalPosition()
+{
+	return ogPosition;
+}
 
- void Player::SetOriginalPosition(float _x, float _y)
- {
-	 ogPosition = sf::Vector2f(_x, _y);
-	 SetPosition(ogPosition.x, ogPosition.y);
- }
+void Player::SetOriginalPosition(float _x, float _y)
+{
+	ogPosition = sf::Vector2f(_x, _y);
+	SetPosition(ogPosition.x, ogPosition.y);
+}
 
- void Player::setReceive(bool receive) {
-	 mReceivePass = receive;
- }
+void Player::setReceive(bool receive) {
+	mReceivePass = receive;
+}
 
- void Player::SetBoost()
- {
-	 mHasBoost = false;
- }
+void Player::SetBoost()
+{
+	mHasBoost = false;
+}

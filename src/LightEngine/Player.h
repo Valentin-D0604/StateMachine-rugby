@@ -22,8 +22,6 @@ protected:
 		EnnemyHasBall,
 		AllyHasBall,
 		BallOnTheGround,
-		AllyDoingPass,
-		EnnemyDoingPass,
 
 		Count
 	};
@@ -50,10 +48,9 @@ public:
 	void SetBoost();
 	float DistanceTo(Player* other);
 	Player* GetClosestEnemy();
-	Player* FindBestPassOption();
 	std::vector<Player*> GetEnnemy(float radius);
 
-protected :
+protected:
 	friend class PlayerCondition_GetBall;
 	friend class PlayerCondition_EnnemyGetBall;
 	friend class PlayerCondition_AllyGetBall;

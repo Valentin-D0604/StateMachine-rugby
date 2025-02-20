@@ -6,20 +6,19 @@
 void Ball::OnCollision(Entity* other)
 {
 	//if (!other->IsTag(Holder->mTag)) {
-		if (time <= 0.2f) {
-			time += GetDeltaTime();
-			return;
-		}
+	if (time <= 0.2f) {
+		time += GetDeltaTime();
+		return;
+	}
 
-		Player* otherPlayer = dynamic_cast<Player*>(other);
-		//otherPlayer->SetHasBall(true);
-		if (otherPlayer && otherPlayer != OldHolder) {
-				SetHolder(otherPlayer);
-				otherPlayer->setReceive(false);
-				Holder->mIsDoingPass = false;
-		}
-		time = 0;
-//	}
+	Player* otherPlayer = dynamic_cast<Player*>(other);
+	//otherPlayer->SetHasBall(true);
+	if (otherPlayer && otherPlayer != OldHolder) {
+		SetHolder(otherPlayer);
+		otherPlayer->setReceive(false);
+		Holder->mIsDoingPass = false;
+	}
+	time = 0;
 }
 
 void Ball::OnUpdate() {
@@ -28,12 +27,12 @@ void Ball::OnUpdate() {
 
 	if (Shooting == false) {
 
-	if(Holder != nullptr) {
-		SetPosition(Holder->GetPosition().x, Holder->GetPosition().y);
-	}
-	else if (Holder == nullptr) {
-		SetPosition(GetPosition().x, GetPosition().y);
-	}
+		if (Holder != nullptr) {
+			SetPosition(Holder->GetPosition().x, Holder->GetPosition().y);
+		}
+		else if (Holder == nullptr) {
+			SetPosition(GetPosition().x, GetPosition().y);
+		}
 	}
 }
 
@@ -64,8 +63,20 @@ Player* Ball::GetHolder() {
 	return 0;
 }
 
-void Ball::ShootBall() {
+void Ball::ShootBall(Player* target) {
 	Shooting = true;
+
+	sf::Vector2f direction = target->GetPosition() - GetPosition();
+
+	float length = sqrt(direction.x * direction.x + direction.y * direction.y);
+	if (length > 0) {
+		direction.x /= length;
+		direction.y /= length;
+	}
+	float speed = 200.0f;
+
+	GoToDirection(target->GetPosition().x, target->GetPosition().y, 200);
+	SetOldHolder(nullptr);
 }
 
 void Ball::SetOldHolder(Player* player) {
