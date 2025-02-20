@@ -112,25 +112,7 @@ void Player::OnInitialize() {
 	}
 }
 void Player::InitState() {
-	/*RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
-	Player* holder = scene->GetBall()->GetHolder();
-	if (holder && holder == this) {
-		mpStateMachine->SetState(State::HasBall);
-	}
-	else if (scene->GetBall()->GetHolder() != this)
-	{
-		RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
-		std::vector<Player*> Teamate = scene->GetRugbyMen();
 
-		for (int i = 0; i < scene->GetRugbyMen().size(); i++)
-		{
-			if (scene->GetBall()->GetHolder() == Teamate[i])
-			{
-				if (Teamate[i]->IsTag(mTag))mpStateMachine->SetState(State::AllyHasBall);
-				else { mpStateMachine->SetState(State::EnnemyHasBall); }
-			}
-		}
-	}*/
 	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
 	Player* holder = scene->GetBall()->GetHolder();
 	if (holder == this && mpStateMachine->GetCurrentState() != State::HasBall) {
@@ -217,6 +199,24 @@ const char* Player::GetStateName(State state) const
 		 }
 		 else { PassTime += GetDeltaTime(); }
 	 }
+	 Player* selectedTeamate = nullptr;
+	 RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
+	 std::vector<Player*> Teamate = scene->GetRugbyMen();
+	 for (int i = 0; i < scene->GetRugbyMen().size(); i++) {
+		 if (scene->GetBall()->GetHolder() != this) continue;
+		 if (mHasBoost) continue;
+		 if (!Teamate[i]->IsTag(mTag)) continue;
+		 if (Teamate[i]->GetTeam() == scene->Team1) { if (Teamate[i]->GetPosition().x >= GetPosition().x) continue; }
+		 if (Teamate[i]->GetTeam() == scene->Team2) { if (Teamate[i]->GetPosition().x <= GetPosition().x) continue; }
+		 // if teamate n'a pas d'ennemie a côté
+		 if (selectedTeamate == nullptr) {
+			 selectedTeamate = Teamate[i];
+		 }
+		 else if (selectedTeamate != nullptr && Teamate[i]->GetPosition().x >= selectedTeamate->GetPosition().x) {
+			 selectedTeamate = Teamate[i];
+		 }
+		 Debug::DrawLine(GetPosition().x, GetPosition().y, selectedTeamate->GetPosition().x, selectedTeamate->GetPosition().y, sf::Color::Magenta);
+	 }
 	 InitState();
 	 mpStateMachine->Update();
  }
@@ -231,12 +231,14 @@ const char* Player::GetStateName(State state) const
 		 if (!Teamate[i]->IsTag(mTag)) continue;
 		 if (Teamate[i]->GetTeam() == scene->Team1) { if (Teamate[i]->GetPosition().x >= GetPosition().x) continue; }
 		 if (Teamate[i]->GetTeam() == scene->Team2) { if (Teamate[i]->GetPosition().x <= GetPosition().x) continue; }
+		 // if teamate n'a pas d'ennemie a côté
 		 if (selectedTeamate == nullptr) {
 			 selectedTeamate = Teamate[i]; 
 		 }
-		 else if (selectedTeamate != nullptr && Teamate[i]->GetPosition().x < selectedTeamate->GetPosition().x) {
+		 else if (selectedTeamate != nullptr && Teamate[i]->GetPosition().x >= selectedTeamate->GetPosition().x) {
 			selectedTeamate = Teamate[i];
 			}
+		 Debug::DrawLine(GetPosition().x, GetPosition().y, selectedTeamate->GetPosition().x, selectedTeamate->GetPosition().y, sf::Color::Magenta);
 	}
 	 if (selectedTeamate != nullptr) {
 		 mIsDoingPass = true;
@@ -245,7 +247,7 @@ const char* Player::GetStateName(State state) const
 		 ball->SetHolder(nullptr);
 		 ball->SetOldHolder(this);
 		 ball->ShootBall();
-		 ball->GoToPosition(selectedTeamate->GetPosition().x, selectedTeamate->GetPosition().y, 200);
+		 ball->GoToDirection(selectedTeamate->GetPosition().x, selectedTeamate->GetPosition().y, 200);
 	 }
  }
  

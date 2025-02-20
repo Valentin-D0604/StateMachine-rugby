@@ -35,7 +35,7 @@ void PlayerAction_EnnemyHasBall::OnUpdate(Player* player) {
 	//for (int i = 0; i < scene->GetRugbyMen().size(); i++) {
 	//	if (Teamate[i]->IsTag(player->GetTeam())) return; 
 		//if (ball->GetHolder() != Teamate[i]) return;
-		player->GoToPosition(ball->GetHolder()->GetPosition().x, ball->GetHolder()->GetPosition().y);
+		player->GoToDirection(ball->GetHolder()->GetPosition().x, ball->GetHolder()->GetPosition().y);
 	//}
 }
 
@@ -52,10 +52,10 @@ void PlayerAction_AllyHasBall::OnUpdate(Player* player) {
 	std::vector<Player*> Teamate = scene->GetRugbyMen();
 	Ball* ball = scene->GetBall();
 	if (player->GetTeam() == scene->Team1) {
-		player->GoToPosition(ball->GetHolder()->GetPosition().x - 50, player->GetPosition().y);
+		player->GoToDirection(ball->GetHolder()->GetPosition().x - 50, player->GetPosition().y);
 	}
 	else if (player->GetTeam() == scene->Team2) {
-		player->GoToPosition(ball->GetHolder()->GetPosition().x + 50, player->GetPosition().y);
+		player->GoToDirection(ball->GetHolder()->GetPosition().x + 50, player->GetPosition().y);
 	}
 }
 
@@ -71,7 +71,7 @@ void PlayerAction_BallOnTheGround::OnUpdate(Player* player){
 	RugbyScene* scene = dynamic_cast<RugbyScene*>(player->GetScene());
 	std::vector<Player*> Teamate = scene->GetRugbyMen();
 	Ball* ball = scene->GetBall();
-	player->GoToPosition(ball->GetPosition().x, ball->GetPosition().y);
+	player->GoToDirection(ball->GetPosition().x, ball->GetPosition().y);
 }
 
 void PlayerAction_BallOnTheGround::OnEnd(Player* player){
@@ -89,7 +89,7 @@ void PlayerAction_receiveBall::OnUpdate(Player* player)
 	std::vector<Player*> Teamate = scene->GetRugbyMen();
 	Ball* ball = scene->GetBall();
 	if (player->mReceivePass){
-		player->GoToPosition(ball->GetPosition().x, ball->GetPosition().y,50);
+		player->GoToDirection(ball->GetPosition().x, ball->GetPosition().y,100);
 	}
 }
 
