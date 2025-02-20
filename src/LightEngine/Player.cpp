@@ -235,7 +235,11 @@ const char* Player::GetStateName(State state) const
 		 Debug::DrawLine(GetPosition().x, GetPosition().y, selectedTeamate->GetPosition().x, selectedTeamate->GetPosition().y, sf::Color::Magenta);
 	 }
 	 InitState();
-	 //mpStateMachine->Update();
+#ifdef USE_AI
+	 mpStateMachine->Update();
+#else
+	// mpStateMachine->Update();
+#endif
  }
 
  void Player::PassBall() {
