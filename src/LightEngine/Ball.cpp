@@ -15,6 +15,7 @@ void Ball::OnCollision(Entity* other)
 	//otherPlayer->SetHasBall(true);
 	if (otherPlayer && otherPlayer != OldHolder) {
 		SetHolder(otherPlayer);
+		OldHolder = nullptr;
 		otherPlayer->setReceive(false);
 		Holder->mIsDoingPass = false;
 	}
@@ -76,7 +77,6 @@ void Ball::ShootBall(Player* target) {
 	float speed = 200.0f;
 
 	GoToDirection(target->GetPosition().x, target->GetPosition().y, 200);
-	SetOldHolder(nullptr);
 }
 
 void Ball::SetOldHolder(Player* player) {

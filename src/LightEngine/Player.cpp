@@ -1,6 +1,6 @@
 
 #include <iostream>
-#define USE_AI
+//#define USE_AI
 
 #include "Player.h"
 #include "RugbyScene.h"
