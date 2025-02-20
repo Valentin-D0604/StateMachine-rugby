@@ -120,8 +120,6 @@ void Player::InitState() {
 	}
 }
 
-
-
 void Player::OnCollision(Entity* other)
 {
 	RugbyScene* scene = dynamic_cast<RugbyScene*>(GetScene());
@@ -187,8 +185,6 @@ const char* Player::GetStateName(State state) const
 }
 
 void Player::OnUpdate() {
-	const char* stateName = GetStateName((Player::State)mpStateMachine->GetCurrentState());
-	Debug::DrawText(GetPosition().x, GetPosition().y - 50, stateName, 0.5f, 0.5f, sf::Color::Red);
 	if (mHasBoost) {
 		if (mBoostTime >= 0) {
 			mBoostTime -= GetDeltaTime();
@@ -220,8 +216,10 @@ void Player::OnUpdate() {
 	}
 #ifdef USE_AI
 	mpStateMachine->Update();
+	const char* stateName = GetStateName((Player::State)mpStateMachine->GetCurrentState());
+	Debug::DrawText(GetPosition().x, GetPosition().y - 50, stateName, 0.5f, 0.5f, sf::Color::Red);
 #else
-	// mpStateMachine->Update();
+	
 #endif
 }
 
@@ -245,12 +243,6 @@ void Player::PassBall() {
 			selectedTeamate = Teamate[i];
 		}
 		Debug::DrawLine(GetPosition().x, GetPosition().y, selectedTeamate->GetPosition().x, selectedTeamate->GetPosition().y, sf::Color::Magenta);
-	}
-	if (selectedTeamate == nullptr) {
-		std::cout << "Aucun coéquipier sélectionné pour la passe !" << std::endl;
-	}
-	else {
-		std::cout << "Passe à : " << selectedTeamate->GetPosition().x << ", " << selectedTeamate->GetPosition().y << std::endl;
 	}
 
 	if (selectedTeamate != nullptr) {

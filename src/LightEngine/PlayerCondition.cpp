@@ -3,6 +3,7 @@
 #include "Scene.h"
 #include "Ball.h"
 #include <string>
+#include <iostream>
 
 bool PlayerCondition_GetBall::OnTest(Player* owner)
 {
