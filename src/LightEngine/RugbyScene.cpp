@@ -28,7 +28,6 @@ void RugbyScene::OnInitialize()
 		Player* rugbymen2 = CreateEntity<Player>(35, sf::Color(250,20,20));
 		rugbymen2->SetRole('m');
 		rugbymen2->SetOriginalPosition(300, (720 / 10) * 5);
-		rugbymen2->SetHasBall(true);
 		rugbymen2->SetTeam(1);
 		rugbymen2->InitState();
 		mRugby.push_back(rugbymen2);
@@ -36,6 +35,7 @@ void RugbyScene::OnInitialize()
 		Player* rugbymen3 = CreateEntity<Player>(35, sf::Color(230, 70, 20));
 		rugbymen3->SetOriginalPosition(175, (720 / 10) * 8);
 		rugbymen3->SetRole('b');
+		rugbymen3->SetHasBall(true);
 		rugbymen3->SetTeam(1);
 		rugbymen3->InitState();
 		mRugby.push_back(rugbymen3);
@@ -89,6 +89,9 @@ void RugbyScene::OnInitialize()
 	ball->Destroy();
 	Player* player = ball->GetHolder();
 	ball = CreateEntity<Ball>(20, sf::Color::White);
+	for (int i = 0; i < mRugby.size(); i++) {
+		ball->SetHolder(mRugby[i]);
+	}
 	ball->SetHolder(player);
 	pEntitySelected = nullptr;
 }
@@ -101,6 +104,7 @@ void RugbyScene::ResetPositions() {
 
 void RugbyScene::OnEvent(const sf::Event& event)
 {
+	
 	if (event.type != sf::Event::EventType::MouseButtonPressed)
 		return;
 
@@ -253,6 +257,9 @@ void RugbyScene::OnUpdate()
 				player->SetPosition(position.x, 359 + 2 * (360 / 3) - 35);
 			}
 		}
+	}
+	for (Player* player : mRugby) {
+		player->OnUpdate();
 	}
 }
 

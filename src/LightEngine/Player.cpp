@@ -226,7 +226,6 @@ const char* Player::GetStateName(State state) const
 		 if (!Teamate[i]->IsTag(mTag)) continue;
 		 if (Teamate[i]->GetTeam() == scene->Team1) { if (Teamate[i]->GetPosition().x >= GetPosition().x) continue; }
 		 if (Teamate[i]->GetTeam() == scene->Team2) { if (Teamate[i]->GetPosition().x <= GetPosition().x) continue; }
-		 // if teamate n'a pas d'ennemie a côté
 		 if (selectedTeamate == nullptr) {
 			 selectedTeamate = Teamate[i];
 		 }
@@ -249,7 +248,7 @@ const char* Player::GetStateName(State state) const
 	 std::vector<Player*> Teamate = scene->GetRugbyMen();
 	 for (int i = 0; i < scene->GetRugbyMen().size();i++) {
 		 if (scene->GetBall()->GetHolder() != this) return;
-		 if (mHasBoost) return;
+		 if (mHasBoost) return; 
 		 if (!Teamate[i]->IsTag(mTag)) continue;
 		 if (Teamate[i]->GetTeam() == scene->Team1) { if (Teamate[i]->GetPosition().x >= GetPosition().x) continue; }
 		 if (Teamate[i]->GetTeam() == scene->Team2) { if (Teamate[i]->GetPosition().x <= GetPosition().x) continue; }
