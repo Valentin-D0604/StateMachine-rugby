@@ -12,9 +12,15 @@ void PlayerAction_HasBall::OnUpdate(Player* player) {
 	RugbyScene* scene = dynamic_cast<RugbyScene*>(player->GetScene());
 	if (player->GetTeam() == scene->Team1) {
 		player->GoToDirection(player->GetPosition().x + 10, player->GetPosition().y, 100);
+		if (player->GetEnnemy(100).size() >= 2){
+			player->PassBall();
+		}
 	}
 	else if (player->GetTeam() == scene->Team2) {
 		player->GoToDirection(player->GetPosition().x - 10, player->GetPosition().y, 100);
+		if (player->GetEnnemy(100).size() >= 2) {
+			player->PassBall();
+		}
 	}
 
 	// need to do the pass

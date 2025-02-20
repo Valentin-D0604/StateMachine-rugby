@@ -17,7 +17,6 @@ void Ball::OnCollision(Entity* other)
 				SetHolder(otherPlayer);
 				otherPlayer->setReceive(false);
 				Holder->mIsDoingPass = false;
-			
 		}
 		time = 0;
 //	}

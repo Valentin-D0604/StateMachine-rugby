@@ -42,7 +42,11 @@ public:
 	virtual void OnUpdate();
 	virtual void OnInitialize();
 	virtual void OnDestroy();
+	bool IsEnemyBehind(Player* Enemy);
+	bool IsEnemyInFront(Player* Enemy);
+	bool IsEnemyOnPassLine(Player* ally);
 	void InitState();
+	std::vector<Player*> GetEnnemy(float radius);
 
 protected :
 	friend class PlayerCondition_GetBall;
